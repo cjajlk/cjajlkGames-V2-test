@@ -294,7 +294,7 @@ function updateLevelText() {
 function updateStageText() {
     const stageText = document.getElementById("stageText");
     if (stageText) {
-        stageText.textContent = "Stage " + state.stage;
+        stageText.textContent = i18nT("gameplay.campaignStage", { stage: state.stage });
     }
 }
 
@@ -302,6 +302,7 @@ function updateStageText() {
 const bricks = [];
 let bricksDestroyed = 0;
 let levelComplete = false;
+let floraVictoryReward = false;
     let justResized = false;
 
 
@@ -428,7 +429,26 @@ function resizeCanvas() {
             b.h *= scaleY;
         }
     } else createBricks();
-    resetBall();
+
+    if (existingBricks && oldW > 0 && oldH > 0) {
+        const scaleX = playfieldW / oldW;
+        const scaleY = viewH / oldH;
+        const radius = ball.size / 2;
+        paddle.x = Math.max(playfieldX, Math.min(playfieldX + playfieldW - paddle.width,
+            playfieldX + (paddle.x - oldX) * scaleX));
+        paddle.y = viewH * 0.85;
+        if (ball.launched) {
+            ball.x = Math.max(playfieldX + radius, Math.min(playfieldX + playfieldW - radius,
+                playfieldX + (ball.x - oldX) * scaleX));
+            ball.y = Math.max(radius, ball.y * scaleY);
+            ball.trail = [];
+        } else {
+            ball.x = paddle.x + paddle.width / 2;
+            ball.y = paddle.y - ball.size;
+        }
+    } else {
+        resetBall();
+    }
     justResized = true; // Active la protection pour la prochaine frame
 }
  
@@ -925,9 +945,9 @@ function applyOrbDropBonus() {
     // Applique le bonus de drop d'orbes (Astral)
     if (activeCompanionBonus && activeCompanionBonus.type === 'orb_drop') {
         const bonusMultiplier = 1 + (activeCompanionBonus.value / 100);
-        return 0.18 * bonusMultiplier; // Base 18% chance
+        return 0.02 * bonusMultiplier;
     }
-    return 0.18; // Base chance
+    return 0.02;
 }
 
 function applyBrickDamageBonus(baseDamage = 1) {
@@ -1087,7 +1107,9 @@ function createBricks() {
             case 'cityPhase3':
                 message = i18nT("gameplay.bossPhase3"); break;
             case 'cityVictory':
-                message = i18nT("gameplay.bossDefeated", { xp: 500 }); break;
+                message = i18nT("gameplay.bossDefeated", { xp: 500 });
+                if (floraVictoryReward) message += "<br><br>" + i18nT("gameplay.floraReward");
+                break;
             default:
                 message = i18nT("gameplay.bossDefeated", { xp: 500 });
         }
@@ -1141,12 +1163,17 @@ function resetBall() {
     ball.dy = 0;
 
     ball.trail = [];
+    updateStageText();
+    const launchHint = document.getElementById("launchHint");
+    if (launchHint) launchHint.hidden = false;
 }
 
 function launchBall() {
     if (gameplayBlocked() || ball.launched) return;  // La balle ne doit être lancée qu'une seule fois
 
     ball.launched = true;  // Marque la balle comme lancée
+    const launchHint = document.getElementById("launchHint");
+    if (launchHint) launchHint.hidden = true;
 
     // Vitesse de base
     let baseSpeed = playfieldW * 0.006 + state.stage * 0.3;
@@ -1201,24 +1228,25 @@ function updateBall(deltaFactor) {
         ball.dx = hit * ball.speed * 2;
     }
 
-    /* walls */
-    const epsilon = 2;
-    if (ball.x < playfieldX || ball.x > playfieldX + playfieldW) {
-        if (!ball._justBouncedX) {
+    /* La surface de la balle, pas son centre, doit toucher le bord. */
+    const radius = ball.size / 2;
+    const minX = playfieldX + radius;
+    const maxX = playfieldX + playfieldW - radius;
+    if (ball.x < minX || ball.x > maxX) {
+        const outward = ball.x < minX ? ball.dx < 0 : ball.dx > 0;
+        ball.x = Math.max(minX, Math.min(ball.x, maxX));
+        if (outward) {
             ball.dx *= -1;
             playSound(assets.sounds.wallHit);
         }
-        // Correction position avec marge
-        if (ball.x < playfieldX) ball.x = playfieldX + epsilon;
-        if (ball.x > playfieldX + playfieldW) ball.x = playfieldX + playfieldW - epsilon;
     }
 
-    if (ball.y < 0) {
-        if (!ball._justBouncedY) {
+    if (ball.y < radius) {
+        ball.y = radius;
+        if (ball.dy < 0) {
             ball.dy *= -1;
             playSound(assets.sounds.wallHit);
         }
-        if (ball.y < 0) ball.y = epsilon;
     }
 
     if (ball.y > viewH) {
@@ -1227,9 +1255,6 @@ function updateBall(deltaFactor) {
         // La partie continue, le tick CJEngine n'est pas interrompu
         // Optionnel : afficher un message ou une animation de perte de balle
     }
-    // Réinitialiser les flags de rebond
-    ball._justBouncedX = false;
-    ball._justBouncedY = false;
 }
 
 function updateOrbHUD() {
@@ -1253,8 +1278,8 @@ function updatePaddle() {
 
 function spawnOrb(x, y) {
     // Nouvelle règle : une seule mascotte équipée, une seule orbe possible
-    // Taux d'apparition réduit à 0.02 (2%)
-    const orbDropChance = 0.02;
+    // Base 2 %, avec le bonus d’Astral si équipé.
+    const orbDropChance = applyOrbDropBonus();
     if (Math.random() > orbDropChance) return;
 
     // Déterminer la mascotte équipée (companion.id)
@@ -1298,28 +1323,22 @@ function updateBrickCollision() {
             const minOverlapX = Math.min(overlapLeft, overlapRight);
             const minOverlapY = Math.min(overlapTop, overlapBottom);
 
-            const epsilon = 2; // marge de sécurité en pixels
-            if (minOverlapX < minOverlapY) {
-                // Horizontal bounce
-                ball.dx *= -1;
-                // Position correction based on brick center avec marge
-                if (ball.x < b.x + b.w / 2) {
-                    ball.x = b.x - ball.size / 2 - epsilon;
-                } else {
-                    ball.x = b.x + b.w + ball.size / 2 + epsilon;
-                }
-                // Empêcher double flip dx (mur + brique)
-                ball._justBouncedX = true;
+            const radius = ball.size / 2;
+            const margin = 0.01;
+            const leftSide = overlapLeft < overlapRight;
+            const upperSide = overlapTop < overlapBottom;
+            const separationX = leftSide ? b.x - radius - margin : b.x + b.w + radius + margin;
+            const fitsBetweenBrickAndWall = separationX >= playfieldX + radius &&
+                separationX <= playfieldX + playfieldW - radius;
+            if (minOverlapX < minOverlapY && fitsBetweenBrickAndWall) {
+                ball.x = separationX;
+                ball.dx = leftSide ? -Math.abs(ball.dx) : Math.abs(ball.dx);
             } else {
-                // Vertical bounce
-                ball.dy *= -1;
-                // Position correction based on brick center avec marge
-                if (ball.y < b.y + b.h / 2) {
-                    ball.y = b.y - ball.size / 2 - epsilon;
-                } else {
-                    ball.y = b.y + b.h + ball.size / 2 + epsilon;
-                }
-                ball._justBouncedY = true;
+                // Dans un angle étroit, ressortir par la face libre plutôt que
+                // de coincer la balle entre le bord et la brique.
+                ball.y = upperSide ? b.y - radius - margin : b.y + b.h + radius + margin;
+                const rebound = Math.abs(ball.dy) || ball.speed;
+                ball.dy = upperSide ? -rebound : rebound;
             }
 
             // dégâts
@@ -1520,7 +1539,17 @@ function updateBricks() {
             if (!profile.bossesCompleted.includes(state.stage)) {
                 profile.bossesCompleted.push(state.stage);
             }
-            profile.levelsCompleted.push(state.stage);
+            if (!profile.levelsCompleted.includes(state.stage)) profile.levelsCompleted.push(state.stage);
+
+            // Ownership itself prevents a duplicate, even for an old save or an earlier purchase.
+            floraVictoryReward = false;
+            if (state.stage === 6 && boss.bossType === 'city_guardian') {
+                const owned = Array.isArray(profile.unlockedCompanions) ? profile.unlockedCompanions : ["aube"];
+                if (!owned.includes("flora")) {
+                    profile.unlockedCompanions = [...owned, "flora"];
+                    floraVictoryReward = true;
+                }
+            }
 
             // Déblocage du rang suivant si 2 boss vaincus dans le rang courant
             profile.rankBossWins = profile.rankBossWins || {};
@@ -1558,6 +1587,7 @@ function updateBricks() {
                 if (boss.bossType === 'astral_guardian') {
                     defeatMessage = i18nT("gameplay.astralDefeat", { xp: bossXP });
                 }
+                if (floraVictoryReward) defeatMessage += "<br><br>" + i18nT("gameplay.floraReward");
                 Popup.confirm(defeatMessage, () => {
                     // Affiche le popup de rang si besoin
                     const profile = JSON.parse(localStorage.getItem('breaker_profile')) || {};
@@ -2394,5 +2424,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
 document.addEventListener("languagechange", () => {
     updateLevelText();
+    updateStageText();
 });
 

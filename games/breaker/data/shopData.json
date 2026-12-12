@@ -74,8 +74,8 @@
           "rarity": "common",
           "image": "assets/companions/flora/flora_idle.png",
           "description": {
-            "fr": "Esprit de la forêt. Protège la nature.",
-            "en": "Forest spirit. Protects nature."
+            "fr": "Esprit de la forêt. Élargit la raquette. Aussi offerte en battant le Gardien de la Cité.",
+            "en": "Forest spirit. Widens the paddle. Also earned by defeating the City Guardian."
           }
         }
         ,
@@ -89,8 +89,8 @@
           "rarity": "legendary",
           "glb": "assets/3d/dragon_mystique.glb",
           "description": {
-            "fr": "Un dragon 3D coloré.",
-            "en": "A colorful 3D dragon."
+            "fr": "Dragon 3D cosmétique, sans bonus de jeu.",
+            "en": "A cosmetic 3D dragon, with no gameplay bonus."
           }
         }
       ]

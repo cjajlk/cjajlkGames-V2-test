@@ -394,3 +394,45 @@ html, body {
         transform: translateY(-2px);
     }
 }
+
+/* Même seuil que la pause du gameplay. */
+.gameplay-portrait-notice {
+    display: none;
+}
+@media (orientation: landscape) and (max-width: 1024px) {
+    .gameplay-portrait-notice {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: #100a22;
+        color: #f5efff;
+        font-size: clamp(1.05rem, 3vw, 1.5rem);
+        text-align: center;
+    }
+}
+
+
+#stageText, #levelText, .hud-bottom #menuBtn { white-space: nowrap; }
+.launch-hint {
+    position: fixed;
+    z-index: 4;
+    top: 62%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: calc(100vw - 32px);
+    padding: .5rem .85rem;
+    border-radius: 999px;
+    background: rgba(15, 9, 29, .88);
+    color: #f7efff;
+    text-align: center;
+    font: 600 .95rem system-ui, sans-serif;
+    pointer-events: none;
+}
+.launch-hint[hidden], .launch-mouse { display: none; }
+@media (hover: hover) and (pointer: fine) {
+    .launch-touch { display: none; }
+    .launch-mouse { display: inline; }
+}

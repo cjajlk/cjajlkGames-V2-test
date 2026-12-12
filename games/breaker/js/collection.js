@@ -274,41 +274,19 @@ function openModal(data, stats) {
     const modalDescription = document.getElementById("modalDescription");
     if (modalDescription) modalDescription.textContent = displayDescription;
 
-    // Set bonuses (use real companion bonus system)
+    // Display the bonus used by gameplay, not the old concept text.
     const bonusesList = document.getElementById("modalBonuses");
     if (bonusesList) {
-        if (typeof getCompanionBonusInfo === 'function') {
-            const bonusInfo = getCompanionBonusInfo(data.id, stats.level);
-            if (bonusInfo) {
-                bonusesList.innerHTML = `
-                    <div class="bonus-item main-bonus">
-                        <span class="bonus-icon">${bonusInfo.bonusIcon}</span>
-                        <span class="bonus-text"><strong>${bonusInfo.bonusName}:</strong> ${bonusInfo.formatted}</span>
-                    </div>
-                    <div class="bonus-description">
-                        ${bonusInfo.bonusDescription}
-                    </div>
-                    <div class="bonus-progression">
-                        <small>Niveau ${stats.level}/${bonusInfo.maxLevel}</small>
-                    </div>
-                `;
-            } else {
-                // Fallback
-                bonusesList.innerHTML = data.bonuses.map(bonus => `
-                    <div class="bonus-item">
-                        <span class="bonus-icon">${bonus.icon}</span>
-                        <span class="bonus-text">${bonus.text}</span>
-                    </div>
-                `).join('');
-            }
-        } else {
-            // Fallback si companionBonuses.js n'est pas chargé
-            bonusesList.innerHTML = data.bonuses.map(bonus => `
-                <div class="bonus-item">
-                    <span class="bonus-icon">${bonus.icon}</span>
-                    <span class="bonus-text">${bonus.text}</span>
+        const info = typeof getCompanionBonusInfo === 'function' && getCompanionBonusInfo(data.id, stats.level);
+        if (info) {
+            bonusesList.innerHTML = `
+                <div class="bonus-item main-bonus">
+                    <span class="bonus-icon">${info.bonusIcon}</span>
+                    <span class="bonus-text"><strong>${info.bonusName}:</strong> ${info.formatted}</span>
                 </div>
-            `).join('');
+                <div class="bonus-description">${info.bonusDescription}</div>`;
+        } else {
+            bonusesList.textContent = i18nT("common.cosmeticCompanion");
         }
     }
 

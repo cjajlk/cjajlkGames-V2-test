@@ -19,8 +19,9 @@ function updateInfoPanel() {
     if (display && window.selectedCompanion) {
         if (window.selectedCompanion.glb) {
             const mv = document.createElement('model-viewer');
-            const src = window.selectedCompanion.glb.startsWith('/') ? window.selectedCompanion.glb : `../${window.selectedCompanion.glb}`;
-            mv.src = src;
+            const src = stableAsset(window.selectedCompanion.glb);
+            mv.setAttribute('src', src);
+            mv.setAttribute('poster', '../assets/companions/dragonMystique/dragonMystique_idle.png');
             mv.alt = window.selectedCompanion.name;
             mv.setAttribute('camera-controls', '');
             mv.setAttribute('auto-rotate', '');
@@ -90,11 +91,14 @@ function updateInfoPanel() {
                 bonusEl.textContent = `${bonusInfo.bonusIcon} ${bonusInfo.formatted}`;
                 bonusEl.title = bonusInfo.bonusDescription;
             } else {
-                bonusEl.textContent = '--';
+                bonusEl.textContent = i18nT('common.cosmeticCompanion');
             }
         }
     }
 
+    const cosmetic = window.selectedCompanion?.id === 'dragonMystique';
+    const feedButton = document.getElementById('btnFeed');
+    if (feedButton) feedButton.hidden = cosmetic;
     // Affichage du type d'orbe
     if (infoPanel && window.selectedCompanion) {
         const orbType = window.selectedCompanion.orbType;
@@ -106,12 +110,12 @@ function updateInfoPanel() {
             orbHint.className = 'orb-hint';
             infoPanel.appendChild(orbHint);
         }
-        orbHint.textContent = `Orbe: ${orbIcon} ${orbLabel}`;
+        orbHint.textContent = cosmetic ? i18nT("common.cosmeticCompanion") : `Orbe: ${orbIcon} ${orbLabel}`;
     }
 
     if (mobileToggle && mobilePanel) {
         const isOpen = mobilePanel.classList.contains('is-open');
-        mobileToggle.textContent = isOpen ? 'Infos' : 'Détails';
+        mobileToggle.textContent = i18nT(isOpen ? 'ecurie.hideActions' : 'ecurie.showActions');
         mobileToggle.setAttribute('aria-expanded', String(isOpen));
     }
 }
@@ -121,6 +125,7 @@ function updateInfoPanel() {
 
 // ===== Companions Data =====
 let companions = [];
+const stableAsset = path => /^(?:https?:\/\/|\/)/i.test(path) ? path : `../${path}`;
 
 function loadCompanions() {
     companions = [];
@@ -223,7 +228,7 @@ companions.forEach(c => {
     if (glbUrl) {
         c.modelViewer = document.createElement('model-viewer');
         // Si chemin absolu, on l'utilise tel quel, sinon on préfixe
-        const src = glbUrl.startsWith('/') ? glbUrl : `../${glbUrl}`;
+        const src = stableAsset(glbUrl);
         c.modelViewer.setAttribute('src', src);
         c.modelViewer.setAttribute('alt', c.name);
         c.modelViewer.setAttribute('auto-rotate', '');
@@ -297,8 +302,9 @@ function generateSlots() {
         visualContainer.className = 'companion-visual-container';
         if (c.glb) {
             const mv = document.createElement('model-viewer');
-            const src = c.glb.startsWith('/') ? c.glb : `../${c.glb}`;
-            mv.src = src;
+            const src = stableAsset(c.glb);
+            mv.setAttribute('src', src);
+            mv.setAttribute('poster', '../assets/companions/dragonMystique/dragonMystique_idle.png');
             mv.alt = c.name;
             mv.setAttribute('camera-controls', '');
             mv.setAttribute('auto-rotate', '');
@@ -310,7 +316,7 @@ function generateSlots() {
             mv.style.background = 'transparent';
             mv.style.border = 'none';
             visualContainer.appendChild(mv);
-        } else if (c.img && c.img.complete) {
+        } else if (c.img?.src) {
             const img = document.createElement('img');
             img.src = c.img.src;
             img.alt = c.name;
@@ -391,7 +397,7 @@ function equipCompanion() {
 // ===== Feed Companion =====
 function feedCompanion() {
     let profile = getPlayerProfile();
-    if (!profile || !selectedCompanion) return;
+    if (!profile || !selectedCompanion || selectedCompanion.id === "dragonMystique") return;
     
     if (!selectedCompanion.unlocked) {
         showToast(i18nT("ecurie.equipLockedToast"), 'error');
@@ -400,7 +406,7 @@ function feedCompanion() {
     
     // Vérifier le niveau max
     const maxLevel = typeof COMPANION_CONFIG !== 'undefined' ? COMPANION_CONFIG.MAX_LEVEL : 50;
-    if (selectedCompanion.level >= maxLevel && selectedCompanion.xp >= 100) {
+    if (selectedCompanion.level >= maxLevel) {
         showToast(i18nT("ecurie.maxLevel", { name: selectedCompanion.name, max: maxLevel }), 'info');
         return;
     }

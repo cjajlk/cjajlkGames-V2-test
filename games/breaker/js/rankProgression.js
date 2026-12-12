@@ -44,11 +44,8 @@ const rankBossTargets = Object.freeze({ bronze: 3, argent: 4, or: 5, diamant: 6,
             </div>`;
     });
 
-    // Ajout au DOM (sous le header campagne)
-    const header = document.querySelector('.campaign-header');
-    if (header) {
-        header.parentNode.insertBefore(container, header.nextSibling);
-    }
+    // La campagne passe en premier ; les rangs restent accessibles en dessous.
+    document.querySelector('.worlds-grid')?.after(container);
 
     // Style rapide (à intégrer dans le CSS principal si validé)
     const style = document.createElement('style');

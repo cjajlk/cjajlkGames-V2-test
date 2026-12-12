@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
 let shopData = {};
 
 const getLang = () => (window.I18n ? window.I18n.getLanguage() : 'fr');
+const shopAsset = path => /^(?:https?:\/\/|\/)/i.test(path) ? path : `../${path}`;
+const purchaseLock = 'breaker-companion-purchase';
 
 async function loadShopData() { 
     try {
@@ -72,9 +74,10 @@ function createItemElement(item) {
         // Affichage 3D avec <model-viewer>
         const modelViewer = document.createElement('model-viewer');
         // Si chemin absolu, on l'utilise tel quel, sinon on préfixe
-        const src = glbUrl.startsWith('/') ? glbUrl : `../${glbUrl}`;
+        const src = shopAsset(glbUrl);
         modelViewer.setAttribute('src', src);
         modelViewer.setAttribute('alt', itemName);
+        modelViewer.setAttribute('poster', '../assets/companions/dragonMystique/dragonMystique_idle.png');
         modelViewer.setAttribute('auto-rotate', '');
         modelViewer.setAttribute('camera-controls', '');
         modelViewer.setAttribute('interaction-prompt', 'none');
@@ -102,7 +105,7 @@ function createItemElement(item) {
     // Correction : déclaration de costDiv
     const costDiv = document.createElement('div');
     costDiv.className = 'cost';
-    costDiv.textContent = item.price === 0 ? i18nT('shop.free') : item.price;
+    costDiv.textContent = item.price === 0 ? i18nT('shop.free') : `💎 ${item.price}`;
 
     const buyBtn = document.createElement('button');
     buyBtn.className = 'purchase-btn';
@@ -166,7 +169,7 @@ function showPreviewModal(item, isOwned) {
             <div class="modal-body">
                 <div class="preview-image-container">
                     ${glbUrl ?
-                        `<model-viewer src="../${glbUrl}" alt="${itemName}" auto-rotate camera-controls interaction-prompt="none" class="shop-model"></model-viewer>` :
+                        `<model-viewer src="${shopAsset(glbUrl)}" poster="../assets/companions/dragonMystique/dragonMystique_idle.png" alt="${itemName}" auto-rotate camera-controls interaction-prompt="none" class="shop-model"></model-viewer>` :
                         `<img src="../${item.image}" alt="${itemName}" class="preview-image">`
                     }
                     ${!isOwned && item.price > 0 ? '<div class="preview-lock">🔒</div>' : ''}
@@ -183,7 +186,7 @@ function showPreviewModal(item, isOwned) {
                     <button class="modal-btn cancel-btn" onclick="this.closest('.modal-overlay').remove()">${i18nT('shop.cancel')}</button>
                     <button class="modal-btn purchase-btn-modal ${!canAfford && item.price > 0 ? 'disabled' : ''}" 
                             ${!canAfford && item.price > 0 ? 'disabled' : ''}
-                            onclick="confirmPurchase('${item.id}')">
+                            >
                         ${item.price === 0 ? i18nT('shop.unlock') : i18nT('shop.purchase')}
                     </button>
                 ` : `
@@ -194,6 +197,9 @@ function showPreviewModal(item, isOwned) {
     `;
     
     modal.querySelector('.modal-close').onclick = () => modal.remove();
+    modal.querySelector('.purchase-btn-modal')?.addEventListener('click', event => {
+        confirmPurchase(item.id, modal, event.currentTarget);
+    });
     modal.onclick = (e) => {
         if (e.target === modal) modal.remove();
     };
@@ -205,49 +211,50 @@ function showPurchaseModal(item) {
     showPreviewModal(item, false);
 }
 
-function confirmPurchase(itemId) {
-    const category = shopData.categories.find(cat => (cat.id || '').toLowerCase() === 'companions')
-        || shopData.categories.find(cat => (cat.name && typeof cat.name === 'string') && cat.name.toLowerCase() === 'mascots');
-    const item = category.items.find(i => i.id === itemId);
-    
-    if (purchaseItem(item)) {
-        document.querySelector('.modal-overlay').remove();
+async function confirmPurchase(itemId, modal, button) {
+    if (button.disabled) return;
+    const item = shopData.categories.find(cat => cat.id === 'companions')?.items.find(i => i.id === itemId);
+    if (!item) return;
+    button.disabled = true;
+    try {
+        const commit = () => purchaseItem(item);
+        // Read inside the lock. A second tab must see the ownership written by the first.
+        const result = navigator.locks?.request
+            ? await navigator.locks.request(purchaseLock, commit)
+            : commit();
+        if (result === 'bought' || result === 'owned') {
+            modal.remove();
+            updateCurrencyDisplay();
+            displayCategory('companions');
+        }
+        if (result === 'bought') {
+            const name = item.name?.[getLang()] || item.name?.fr || item.name;
+            showToast(i18nT('shop.unlockedSuccess', { name }), 'success');
+        } else if (result === 'owned') {
+            showToast(i18nT('shop.ownedText'), 'info');
+        } else {
+            showToast(i18nT('shop.notEnough'), 'error');
+        }
+    } catch (error) {
+        console.warn('[Breaker] Achat non confirmé', error);
+        showToast(i18nT('shop.purchaseError'), 'error');
+    } finally {
+        if (button.isConnected) button.disabled = false;
     }
 }
 
 function purchaseItem(item) {
     const profile = getPlayerProfile();
-    
-    if (profile.diamants >= item.price) {
-        console.log("🛒 Purchasing:", item.id, "for", item.price, "diamants");
-        console.log("💎 Before purchase - Diamants:", profile.diamants, "Unlocked:", profile.unlockedCompanions);
-        
-        profile.diamants -= item.price;
-        
-        if (!profile.unlockedCompanions) profile.unlockedCompanions = [];
-        if (!profile.unlockedCompanions.includes(item.id)) {
-            profile.unlockedCompanions.push(item.id);
-        }
-        
-        savePlayerProfile(profile);
-        
-        // Vérification
-        const verified = getPlayerProfile();
-        console.log("✅ After purchase - Diamants:", verified.diamants, "Unlocked:", verified.unlockedCompanions);
-        updateCurrencyDisplay();
-        
-        const lang = getLang();
-        const itemName = typeof item.name === 'object' ? item.name[lang] || item.name.fr : item.name;
-        showToast(i18nT('shop.unlockedSuccess', { name: itemName }), 'success');
-        
-        // Refresh display
-        displayCategory('companions');
-        
-        return true;
-    } else {
-        showToast(`💎 ${i18nT('shop.notEnough')}`, 'error');
-        return false;
-    }
+    if (!Number.isFinite(item.price) || item.price < 0 ||
+        !Number.isFinite(profile.diamants)) throw new Error('invalid purchase data');
+    const owned = Array.isArray(profile.unlockedCompanions) ? profile.unlockedCompanions : [];
+    if (owned.includes(item.id)) return 'owned';
+    if (profile.diamants < item.price) return 'funds';
+    const balance = profile.diamants - item.price;
+    savePlayerProfile({ ...profile, diamants: balance, unlockedCompanions: [...owned, item.id] });
+    const saved = getPlayerProfile();
+    if (saved.diamants !== balance || !saved.unlockedCompanions.includes(item.id)) throw new Error('purchase not saved');
+    return 'bought';
 }
 
 function showToast(message, type = 'info') {

@@ -1160,3 +1160,5 @@ model-viewer.shop-model {
     .companion-slots { position: relative; bottom: auto; }
     .slots-container { justify-content: flex-start; width: max-content; }
 }
+
+#btnFeed[hidden] { display: none !important; }

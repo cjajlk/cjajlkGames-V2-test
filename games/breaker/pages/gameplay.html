@@ -6,7 +6,7 @@
 
     <title data-i18n="titles.gameplay">Breaker – Gameplay</title>
 
-  <link rel="stylesheet" href="../css/gameplay.css" />
+  <link rel="stylesheet" href="../css/gameplay.css?v=pilote-2" />
   <link rel="stylesheet" href="../css/style.css" />
 </head>
 
@@ -56,6 +56,7 @@
 
 <!-- ⚠️ EN DEHORS du HUD canvas -->
 <div class="hud-bottom">
+    <span id="stageText"></span>
     <span id="levelText" data-i18n="gameplay.levelShort">Lvl 1</span>
     <button id="menuBtn" class="hudBtn" data-i18n="gameplay.menu">← Menu</button>
 </div>
@@ -65,6 +66,13 @@
 
 </div>
 
+  <div id="landscape-blocker" class="gameplay-portrait-notice" role="status" data-i18n="gameplay.rotatePortrait">
+    Tourne ton appareil en portrait pour reprendre la partie.
+  </div>
+  <div id="launchHint" class="launch-hint" hidden>
+    <span class="launch-touch" data-i18n="gameplay.launchTouch">Touche pour lancer</span>
+    <span class="launch-mouse" data-i18n="gameplay.launchMouse">Clique ou appuie sur Espace pour lancer</span>
+  </div>
   <canvas id="gameCanvas"></canvas>
   <div id="playfieldFrame" aria-hidden="true"></div>
   <div id="companion3dDisplay" aria-hidden="true"></div>
@@ -72,11 +80,11 @@
     <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
     <script src="../../../core/cjAccount.js" data-universal="true"></script>
     <script src="../../../core/cjEngine.js"></script>
-    <script src="../js/i18n.js"></script>
+    <script src="../js/i18n.js?v=pilote-2"></script>
     <script src="../js/profile.js"></script>
     <script src="../js/companionBonuses.js"></script>
     <script src="../js/popup.js"></script>
-      <script src="../js/gameplay.js" type="module"></script>
+      <script src="../js/gameplay.js?v=pilote-2" type="module"></script>
 
 
 </body>

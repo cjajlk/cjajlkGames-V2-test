@@ -54,6 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
 const I18N_STRINGS = {
   fr: {
     common: {
+      cosmeticCompanion: "Familier cosmétique, sans bonus de jeu.",
       menu: "Menu",
       backToMenu: "Menu",
       ok: "OK",
@@ -137,6 +138,8 @@ const I18N_STRINGS = {
       subtitle: "Vos compagnons fidèles",
       equip: "Équiper",
       feed: "Nourrir",
+      showActions: "Équiper ou nourrir",
+      hideActions: "Masquer les actions",
       skipFeed: "Passer l'animation",
       locked: "🔒 Verrouillé",
       bonus: "Bonus",
@@ -165,6 +168,7 @@ const I18N_STRINGS = {
       ownedBadge: "✓ POSSÉDÉ",
       owned: "POSSÉDÉ",
       notEnough: "PAS ASSEZ 💎",
+      purchaseError: "L’achat n’a pas pu être confirmé.",
       purchase: "ACHETER",
       unlock: "DÉBLOQUER",
       free: "GRATUIT",
@@ -209,6 +213,11 @@ const I18N_STRINGS = {
       }
     },
     gameplay: {
+      rotatePortrait: "Tourne ton appareil en portrait pour reprendre la partie.",
+      campaignStage: "Étape {stage}/12",
+      launchTouch: "Touche pour lancer",
+      launchMouse: "Clique ou appuie sur Espace pour lancer",
+      floraReward: "Flora a rejoint ton écurie !",
       menu: "← Menu",
       levelShort: "Niv.",
       levelUpTitle: "🎉 Niveau supérieur ! 🎉\n\nVous avez atteint le niveau {level} !",
@@ -284,6 +293,7 @@ const I18N_STRINGS = {
   },
   en: {
     common: {
+      cosmeticCompanion: "Cosmetic companion, no gameplay bonus.",
       menu: "Menu",
       backToMenu: "Menu",
       ok: "OK",
@@ -367,6 +377,8 @@ const I18N_STRINGS = {
       subtitle: "Your loyal companions",
       equip: "Equip",
       feed: "Feed",
+      showActions: "Equip or feed",
+      hideActions: "Hide actions",
       skipFeed: "Skip animation",
       locked: "🔒 Locked",
       bonus: "Bonus",
@@ -395,6 +407,7 @@ const I18N_STRINGS = {
       ownedBadge: "✓ OWNED",
       owned: "OWNED",
       notEnough: "NOT ENOUGH 💎",
+      purchaseError: "The purchase could not be confirmed.",
       purchase: "PURCHASE",
       unlock: "UNLOCK",
       free: "FREE",
@@ -439,6 +452,11 @@ const I18N_STRINGS = {
       }
     },
     gameplay: {
+      rotatePortrait: "Turn your device to portrait to resume the game.",
+      campaignStage: "Stage {stage}/12",
+      launchTouch: "Tap to launch",
+      launchMouse: "Click or press Space to launch",
+      floraReward: "Flora joined your stable!",
       menu: "← Menu",
       levelShort: "Lvl.",
       levelUpTitle: "🎉 Level Up! 🎉\n\nYou reached Level {level}!",

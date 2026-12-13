@@ -65,3 +65,7 @@ La carte Réflexion ouvre `/games/phares/` dans le même onglet. Le moteur commu
 ## Cœur de basalte
 
 Carte Réflexion, même onglet et identifiant `basalte`. Le pseudo est lu depuis le compte local du Hub. Comptage via le moteur commun pendant les actions de jeu et la réflexion qui les suit, sans crédit à l’inactivité, dans les menus, les films, ou lorsque l’onglet perd le focus. Les cristaux de campagne ne sont pas des CJ.
+
+### Retour des jeux vers le Hub
+
+Les douze jeux proposent « Retour au Hub » vers le catalogue Jeux dans le même onglet. Les liens distincts « Profil du Hub » sont conservés. Les anciens boutons de fin ou de pause conservent leurs étapes de sauvegarde.

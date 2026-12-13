@@ -2344,7 +2344,7 @@ function confirmReturnToHub() {
     const proceed = () => {
         // ⏱️ Sauvegarder le temps avant de quitter
         savePlayTime();
-        window.location.href = "https://cjajlk.github.io/cjajlkGames-V2-test/v2/";
+        window.location.href = "https://cjajlk.github.io/cjajlkGames-V2-test/v2/#jeux";
     };
 
     if (window.Popup && typeof window.Popup.confirm === "function") {

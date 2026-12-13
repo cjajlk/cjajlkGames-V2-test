@@ -25,7 +25,7 @@
       card.dataset.gameId = match(card); const content = card.querySelector('div');
       const category = node('small', 'game-genre', label); content.prepend(category);
       const title = card.querySelector('h2'); title.textContent = title.textContent.replace(/\s*↗\s*$/, '');
-      card.querySelector('.text-link').textContent = 'Jouer ↗';
+      card.querySelector('.text-link').textContent = 'Jouer →';
       if (match(card) === 'nyr') card.querySelector('p').textContent = 'Guide ton dragon dans le vide astral.';
       if (match(card) === 'shift') card.querySelector('p').textContent = 'Fragments, combos et Éclipse.';
       if (match(card) === 'velocity') card.querySelector('p').textContent = 'Glisse. Explore. Repousse tes limites.';

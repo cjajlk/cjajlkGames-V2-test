@@ -28,7 +28,7 @@
   }
   function description(id, player) {
     const rule = rules.find(r => r.id === id); if (!rule) return null;
-    const condition = rule.secondsPerGame ? 'Jouer au moins 30 minutes actives dans chacun des 10 jeux du Hub.' : rule.family === 'discovery' ? `Jouer réellement à ${rule.games} jeux différents et cumuler au moins 1 heure active.` :
+    const condition = rule.secondsPerGame ? 'Jouer au moins 30 minutes actives dans 10 jeux différents du Hub.' : rule.family === 'discovery' ? `Jouer réellement à ${rule.games} jeux différents et cumuler au moins 1 heure active.` :
       rule.family === 'time' ? `Cumuler ${rule.seconds / 3600} heures de jeu actif.` :
       `${rule.months} mois d’ancienneté certifiée, ${rule.seconds / 3600} heures actives et ${rule.days} jours actifs distincts.`;
     const data = evidence(player);

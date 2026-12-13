@@ -1,8 +1,8 @@
 # Jeux du hub et activités du profil
 
-`game-catalog.js` référence les neuf jeux disponibles : Attrape-les-tous, Breaker
+`game-catalog.js` référence les onze jeux disponibles : Attrape-les-tous, Breaker
 Nocturne, Ferme nocturne sous la pleine lune, Nocturne Velocity, Nocturne Shift,
-NYR, JetClash, Lumi et Nocturne Runner. Ils figurent tous dans « Mes aventures ». Sans trace reconnue,
+NYR, JetClash, Lumi, Nocturne Runner, Lueur Nocturne et Les Phares oubliés. Ils figurent tous dans « Mes aventures ». Sans trace reconnue,
 l’entrée indique « Aucune activité enregistrée pour le moment » et ne fait pas
 augmenter le compteur des jeux joués.
 
@@ -39,7 +39,7 @@ lancement depuis le hub ne crée pas artificiellement une activité ou du temps.
 ## Carte Nocturne Runner
 
 La carte « Nocturne Runner » ouvre maintenant https://cjajlk.github.io/nocturne-runner/
-dans un nouvel onglet. L’image fournie est conservée à l’identique dans
+dans l’onglet actuel. L’image fournie est conservée à l’identique dans
 `assets/images/nocturne-runner.png`, affichée entière. Son activité repose sur les
 temps/CJ communs ou une distance native strictement positive.
 
@@ -57,3 +57,7 @@ temps/CJ communs ou une distance native strictement positive.
 Les deux tests historiques de l’entrée racine ont été actualisés : cette entrée
 redirige déjà vers V2 et ne crée plus de compte automatiquement. Aucun changement
 de comportement de la racine n’a été fait pour cette tâche.
+
+## Les Phares oubliés
+
+La carte Réflexion ouvre `/games/phares/` dans le même onglet. Le moteur commun enregistre le temps et les CJ sous l’identifiant `phares`, sans reprendre les données du banc d’essai privé. Les seuils de badges existants, notamment les 10 jeux de Conquérant, ne changent pas.

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="280" viewBox="90 112 860 286" fill="none"><defs>
+ <radialGradient id="bay"><stop stop-color="#455e73"/><stop offset=".52" stop-color="#16283c"/><stop offset="1" stop-color="#060a13"/></radialGradient>
+ <linearGradient id="floor" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#182535"/><stop offset="1" stop-color="#070b11"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2=".32" y2="1"><stop stop-color="#cfdbde"/><stop offset=".35" stop-color="#6e8694"/><stop offset=".53" stop-color="#425766"/><stop offset="1" stop-color="#1b2532"/></linearGradient>
+ <linearGradient id="flank" x1=".2" y1="0" x2=".6" y2="1"><stop stop-color="#4c697d"/><stop offset=".6" stop-color="#243949"/><stop offset="1" stop-color="#111b28"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#b5ecf2"/><stop offset=".42" stop-color="#467388"/><stop offset="1" stop-color="#172737"/></linearGradient>
+ <linearGradient id="bronze" x2="0" y2="1"><stop stop-color="#e7bc90"/><stop offset="1" stop-color="#775443"/></linearGradient>
+ <pattern id="rivets" width="12" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#cbdbe4" opacity=".55"/></pattern>
+ <pattern id="vents" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M1 0v7" stroke="#7996a7" stroke-width="2" opacity=".48"/></pattern>
+ <pattern id="hazard" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v24" stroke="#f59d53" opacity=".5" stroke-width="9"/></pattern>
+ <filter id="glow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="7"/></filter>
+</defs><!-- Starboard thruster and tall radiator -->
+<path d="M704 204l100-82 68 19 29 74-46 26-115 2z" fill="url(#flank)" stroke="#8195a3" stroke-width="2"/>
+<path d="M735 197l73-61 61 19 17 42-49-24z" fill="url(#vents)"/>
+<path d="M786 163l61-1 67 18 29 48-57 39-112-23z" fill="url(#skin)" stroke="#263b4a" stroke-width="3"/>
+<path d="M878 203l38 8 16 24-36 25-42-10z" fill="#131e2d" stroke="#8098a5"/>
+<path d="M894 220l19 2 7 11-27 17-11-3z" fill="#5893a8"/>
+<!-- Main fuselage: beveled top, repaired and damaged panels -->
+<path d="M100 293l84-74 123-38 152-26 197 14 114-1 111 49 19 51-129 43-153 25-317 1-121-11z" fill="url(#flank)" stroke="#9aafb8" stroke-width="2"/>
+<path d="M101 292l86-73 122-37 149-27 195 14 111-1 110 49-141 39-166 31-334 25z" fill="url(#skin)" stroke="#8ba1ac" stroke-width="2"/>
+<path d="M116 289l90-57 100-31 114-12-52 36-146 45z" fill="#7e919d" stroke="#374e60"/>
+<path d="M265 251l41-45 103-24 112 4-77 42z" fill="#182635" stroke="#a3b6bc" stroke-width="3"/>
+<path d="M281 243l40-39 82-16 95 3-65 31z" fill="url(#glass)"/>
+<path d="M339 200l-30 38m96-49l-34 40m83-39l-29 34" stroke="#26394a" stroke-width="5"/>
+<path d="M530 176l83-3 100 19-88 30-157 11zM731 198l96 21-105 30-96 13-38-21z" fill="#7e9099" stroke="#454f57" stroke-width="2"/>
+<path d="M142 304l154 16 211-20 174-15 128-38-70 42-116 29-254 14-174-5z" fill="url(#bronze)" stroke="#54454a"/>
+<path d="M155 295l70 6 256-33 164-12 180-45" stroke="#b3c5cd" opacity=".72"/>
+<path d="M248 317h155m310-35l80-24M501 245l103-10m27-33l38-9" stroke="url(#rivets)" stroke-width="5"/>
+<path d="M572 181l-20 22 17-4 5 15 27-9-11 13 34-4m-386 68l-17-4-10 14-30 2" stroke="#252934" stroke-width="3"/>
+<path d="M674 217l39-13 22 11-20 13-31 4zM630 308l34-8 38-15-8 20-40 11z" fill="url(#vents)" stroke="#283b49"/>
+<!-- Near service nacelle, radiator fins, landing feet -->
+<path d="M528 289l83-31 134-13 91 19 41 36-130 46-160 11-65-17z" fill="url(#skin)" stroke="#9bacb3" stroke-width="2"/>
+<path d="M522 337l77 11 163-15 105-37-15 23-98 45-164 4-64-17z" fill="url(#flank)"/>
+<path d="M579 315l89-26 95-9-17 28-86 27-83-3z" fill="#142232" stroke="#8d9ba4" stroke-width="2"/>
+<path d="M592 320l78-24 79-7-13 15-85 25-60-1z" fill="url(#vents)"/>
+<path d="M770 294l45-17 21 9-21 12-51 17z" fill="url(#bronze)"/>
+<path d="M277 330l-21 42 21 10h61l8-5h-62l22-42m329 19l17 30 88 1 11-8-72-6-4-15" fill="#293d4d" stroke="#879cab" stroke-width="3"/>
+<path d="M601 321l69-23 67-8M282 239l27-7m34-7l30-6m22-4l26-5" fill="none" stroke="#83e9de" stroke-width="6" stroke-linecap="round"/><path d="M512 194l59-23 71 8-12 22-65 19-44 4zM156 294l72-22 75-6-20 23-81 17z" fill="#af7c61" stroke="#ffd3a6" stroke-width="2"/></svg>

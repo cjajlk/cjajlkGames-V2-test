@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#131a3c"/><stop offset=".6" stop-color="#594b7d"/><stop offset="1" stop-color="#efacac"/></linearGradient>
+ <linearGradient id="cliff" x2=".4" y2="1"><stop stop-color="#73728d"/><stop offset=".3" stop-color="#3b3856"/><stop offset="1" stop-color="#121c36"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#847f9a"/><stop offset="1" stop-color="#192a4a"/></linearGradient>
+ <linearGradient id="mist" x2="1" y2=".38"><stop stop-color="#ac9bcf" stop-opacity="0"/><stop offset=".4" stop-color="#edcef2" stop-opacity=".85"/><stop offset="1" stop-color="#ac9bcf" stop-opacity="0"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff5da"/><stop offset=".8" stop-color="#f8c5cb"/><stop offset="1" stop-color="#ac819e"/></radialGradient>
+ <pattern id="rock" width="18" height="24" patternTransform="rotate(-13)" patternUnits="userSpaceOnUse"><path d="M1 0v19m6-10v10m9-14v19" stroke="#bea3c8" stroke-opacity=".15" stroke-width="1"/></pattern>
+</defs>
+<path d="M0 0h1000v420H0z" fill="url(#sky)"/>
+<circle cx="711" cy="125" r="79" fill="#e7b6d5" opacity=".17"/><circle cx="711" cy="125" r="65" fill="url(#moon)"/>
+<path d="M653 119c31 11 89 1 119-13m-108 50c15 6 69-2 100-21" fill="none" stroke="#e8a7ae" stroke-width="9" opacity=".5"/>
+<path d="M0 261l110-60 85 42 100-68 89 68 111-28 78 36 96-20 62 12 94-78 102 57 73-25v94H0z" fill="#7d7698"/>
+<path d="M0 262h1000v158H0z" fill="url(#sea)"/>
+<path d="M20 288h237m-163 23h333m30 18h315m-444 34h386m96-35h144m-939 51h197m361 27h241" stroke="#d7bbd9" stroke-width="2" opacity=".45"/>
+<path d="M0 169l50-22 49 14 35 36 65-19 87 18 43 47-19 53-61 24h-97l-56-26L0 330zM1000 129l-60 3-81 29-19 55-84 23-45 52 49 38 119 11 52-25 69 12z" fill="url(#cliff)" stroke="#686684" stroke-width="2"/>
+<path d="M0 169l50-22 49 14 35 36 65-19 87 18 43 47-19 53-61 24h-97l-56-26L0 330zM1000 129l-60 3-81 29-19 55-84 23-45 52 49 38 119 11 52-25 69 12z" fill="url(#rock)"/>
+<path d="M350 270l40-39 99-26 80 13 54 46-21 35-96 37-118-25z" fill="url(#cliff)" stroke="#686684" stroke-width="2"/>
+<path d="M350 270l40-39 99-26 80 13 54 46-21 35-96 37-118-25z" fill="url(#rock)"/>
+<path d="M10 314c198-55 282-45 407-6s215 47 448 0l132-28v40c-135 30-266 64-423 58C345 370 287 296 10 342z" fill="url(#mist)"/>
+<path d="M240 212l17-19h24l21 19 9 23h-84zM823 224l31-31h34l27 30 9 27h-115zM413 232l17-19h38l22 18 7 28h-91z" fill="#26334b" stroke="#adadca" stroke-width="2"/>
+<path d="M240 223h55m535 14h72m-479 8h63" stroke="#7eeedc" stroke-width="3"/>
+<path d="M450 215v-52m-180 31v-29m601 29v-42" stroke="#c1add6" stroke-width="4"/><g fill="#b0ffe7"><circle cx="450" cy="163" r="5"/><circle cx="270" cy="165" r="4"/><circle cx="871" cy="152" r="5"/></g>
+<path d="M450 162l-45 105h115l-70-105m421-10l-50 128h105l-55-128" fill="#9ffff1" opacity=".10"/>
+<path d="M4 387l79-23 45 13 53-19 70 14 51 24 68 24H0zm996-28l-73-9-67 13-27 21-74 36h241z" fill="#172440"/>
+</svg>

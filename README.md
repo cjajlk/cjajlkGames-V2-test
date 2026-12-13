@@ -52,3 +52,7 @@ Documentation détaillée : [docs/architecture.md](docs/architecture.md)
 ## Objectif
 
 Maintenir une base stable, claire et évolutive pour l’ensemble de l’écosystème CJajlkGames.
+
+## Cœur de basalte
+
+[Présentation et guide](games/coeur-de-basalte/README.md) · [Jouer en ligne](https://cjajlk.github.io/cjajlkGames-V2-test/games/coeur-de-basalte/) · deux chapitres de prospection et de réflexion, sur PC, tablette et mobile.

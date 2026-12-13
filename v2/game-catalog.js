@@ -12,7 +12,8 @@
     { id: 'lumi', name: 'Lumi' },
     { id: 'runner', name: 'Nocturne Runner' },
     { id: 'lueur', name: 'Lueur Nocturne' },
-    { id: 'phares', name: 'Les Phares oubliés' }
+    { id: 'phares', name: 'Les Phares oubliés' },
+    { id: 'basalte', name: 'Cœur de basalte' }
   ].map(Object.freeze);
   const storageKeys = ['cjajlkFarmV1', 'nyrStatisticsV1', 'jetclash.etape2.profile.v1', 'lumi-best', 'nocturneRunnerProfileV1', 'nocturneRunnerBest', 'lueur-nocturne-v1'];
   const record = value => value && typeof value === 'object' && !Array.isArray(value);

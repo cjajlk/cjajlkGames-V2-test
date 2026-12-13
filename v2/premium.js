@@ -9,10 +9,10 @@
     ['arcade-survival', 'Arcade / Survie', 'Grandis, explore et survis à la nuit.', ['lueur']],
     ['action', 'Action & Vitesse', 'Entre envols et courses nocturnes.', ['velocity', 'jetclash', 'runner', 'nyr']],
     ['adventure', 'Aventure & Exploration', 'Un monde à découvrir, à ton rythme.', ['attrape', 'lumi']],
-    ['puzzle', 'Réflexion', 'Des énigmes à résoudre à ton rythme, sans chrono.', ['phares']],
+    ['puzzle', 'Réflexion', 'Des énigmes à résoudre à ton rythme, sans chrono.', ['phares', 'basalte']],
     ['relax', 'Détente & Gestion', 'Prends le temps de faire grandir ton univers.', ['farm']]
   ];
-  const match = card => { const href = card.getAttribute('href'); return href.includes('/attrape/') ? 'attrape' : href.includes('/breaker/') ? 'breaker' : href.includes('/phares/') ? 'phares' : href.includes('nocturne-farm') ? 'farm' : href.includes('nocturne-velocity') ? 'velocity' : href.includes('Nocturne-Shift') ? 'shift' : href.includes('/NYR/') ? 'nyr' : href.includes('jet-clash') ? 'jetclash' : href.includes('nocturne-runner') ? 'runner' : href.includes('neon-nomad') ? 'lumi' : href.includes('lueur-nocturne') ? 'lueur' : null; };
+  const match = card => { const href = card.getAttribute('href'); return href.includes('/attrape/') ? 'attrape' : href.includes('/breaker/') ? 'breaker' : href.includes('/phares/') ? 'phares' : href.includes('/coeur-de-basalte/') ? 'basalte' : href.includes('nocturne-farm') ? 'farm' : href.includes('nocturne-velocity') ? 'velocity' : href.includes('Nocturne-Shift') ? 'shift' : href.includes('/NYR/') ? 'nyr' : href.includes('jet-clash') ? 'jetclash' : href.includes('nocturne-runner') ? 'runner' : href.includes('neon-nomad') ? 'lumi' : href.includes('lueur-nocturne') ? 'lueur' : null; };
   const cards = [...document.querySelectorAll('[data-page="jeux"] a.game-card')];
   const host = document.getElementById('game-sections'), filters = document.getElementById('game-filters');
   const all = node('button', '', 'Tous les jeux'); all.type = 'button'; all.dataset.genre = 'all'; all.setAttribute('aria-pressed', 'true'); filters.append(all);

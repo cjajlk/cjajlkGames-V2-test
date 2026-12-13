@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" fill="none">
+<title>Cœur de basalte : une navette prospecte un cristal au milieu d’un astéroïde</title>
+<defs>
+ <radialGradient id="space"><stop stop-color="#694575"/><stop offset=".48" stop-color="#293455"/><stop offset="1" stop-color="#091322"/></radialGradient>
+ <radialGradient id="sun"><stop stop-color="#e7ccff" stop-opacity=".85"/><stop offset=".3" stop-color="#aa92f0" stop-opacity=".45"/><stop offset="1" stop-color="#c5a6fa" stop-opacity="0"/></radialGradient>
+ <linearGradient id="plane" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#334861"/><stop offset=".3" stop-color="#43445d"/><stop offset="1" stop-color="#181d2b"/></linearGradient>
+ <linearGradient id="facet" x2=".7" y2="1"><stop stop-color="#ac8b93"/><stop offset=".52" stop-color="#4f4558"/><stop offset="1" stop-color="#272b41"/></linearGradient>
+ <linearGradient id="gold" x2=".45" y2="1"><stop stop-color="#fff5c3"/><stop offset=".37" stop-color="#ffc579"/><stop offset=".74" stop-color="#d65d55"/><stop offset="1" stop-color="#8f3559"/></linearGradient>
+ <linearGradient id="goldside" x2=".3" y2="1"><stop stop-color="#ec9690"/><stop offset=".5" stop-color="#c2576b"/><stop offset="1" stop-color="#422f55"/></linearGradient>
+ <linearGradient id="ship" x2=".2" y2="1"><stop stop-color="#d2ebeb"/><stop offset=".45" stop-color="#7f9fab"/><stop offset="1" stop-color="#263952"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ffbf82" stop-opacity=".9"/><stop offset=".32" stop-color="#fb8369" stop-opacity=".56"/><stop offset="1" stop-color="#de5b5c" stop-opacity="0"/></radialGradient>
+ <pattern id="stars" width="107" height="91" patternUnits="userSpaceOnUse"><circle cx="7" cy="12" r="1.1" fill="#bdd5f7" opacity=".8"/><circle cx="48" cy="57" r=".7" fill="#e1c9ff"/><circle cx="78" cy="30" r=".65" fill="#aacffe"/><circle cx="96" cy="83" r="1.1" fill="#e9bdef" opacity=".6"/></pattern>
+ <pattern id="grain" width="57" height="41" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><path d="M0 10l21-2m4 8l17-4M7 25l43-3M5 30l17 3m7-30l10 3m1 25l15 7" stroke="#ad8ba2" stroke-opacity=".26"/><circle cx="4" cy="35" r="1" fill="#b3a5bf"/><circle cx="51" cy="7" r=".7" fill="#715b85"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<path d="M0 0h640v400H0z" fill="url(#space)"/>
+<ellipse cx="474" cy="126" rx="245" ry="127" fill="url(#sun)" transform="rotate(-22 474 126)"/>
+<circle cx="497" cy="110" r="65" fill="#7781a7" stroke="#bdabe3" stroke-width="1.5"/><path d="M441 77c28 63 58 76 120 37a65 65 0 0 1-120-37Z" fill="#424e73"/>
+<path d="M420 116c47 28 135 7 162-24" stroke="#e9baf0" stroke-opacity=".64" stroke-width="4"/><path d="M422 120c47 28 135 7 162-24" stroke="#a498ec" stroke-opacity=".45" stroke-width="2"/>
+<path d="M0 0h640v400H0z" fill="url(#stars)" opacity=".8"/>
+<path d="M0 258l57-27 66 8 31 30 55-16 45 68 89-99 54 3 19-17 42 17 42 55 42-11 38-41 60-10v182H0Z" fill="#1e243b"/>
+<path d="M0 294l72-55 54 16 24 32 69-22 52 43 77-86 49 14 29-20 54 29 31 46 63-31 31-31 35 4v167H0Z" fill="url(#plane)" stroke="#68718f" stroke-width="2"/>
+<path d="M0 294l72-55 54 16 24 32 69-22 52 43 77-86 49 14 29-20 54 29 31 46 63-31 31-31 35 4v167H0Z" fill="url(#grain)"/>
+<ellipse cx="335" cy="309" rx="173" ry="82" fill="url(#halo)"/>
+<path d="M0 333l65-30 45 13 61-17 43 27 38-6 28-29 37 19 50-16 61 10 54-22 38 31 45-7 75 29v65H0z" fill="url(#facet)" stroke="#75627e" stroke-width="1.5"/>
+<path d="M0 333l65-30 45 13 61-17 43 27 38-6 28-29 37 19 50-16 61 10 54-22 38 31 45-7 75 29v65H0z" fill="url(#grain)"/>
+<path d="M84 372l34-15 80 10 65-48 21 3 38-14 40 14 53-14 50 16 47-4 44 14m-296 1l14 27 45-11 29 27m-30-27l39-10 35 26" stroke="#f68267" stroke-width="2" opacity=".7"/>
+<path d="M229 328l39-44 17-64 32 15 13-84 39-44 39 61-13 69 36-19 27 21 9 62-49 34-103 6Z" fill="#e77973" opacity=".74" filter="url(#glow)"/>
+<path d="M259 330l15-74 30-39 25 36-15 72zM379 327l21-68 37-30 25 28-14 58z" fill="url(#goldside)" stroke="#ffb28e" stroke-width="2"/>
+<path d="M295 328l17-96 15-76 41-47 32 48 7 48-38 117-43 19Z" fill="url(#gold)" stroke="#ffe0a6" stroke-width="2.2"/>
+<path d="M368 110l-6 66-34 74-2 91 43-19 38-117-7-48z" fill="url(#goldside)" stroke="#ffb791" stroke-width="1.5"/>
+<path d="M323 156l45-46-6 66-34 74-10 71m-44-65l22 4 17 40m85-40l26 0 13-31m-105 60l16-40 29-26m-10 90l26-32" stroke="#ffe3bd" stroke-width="1.7" opacity=".9"/>
+<path d="M287 257l11-25 8 20-9 37zM331 160l26-38-6 49-20 46zM408 264l25-26-5 27-22 35z" fill="#fff1bc" opacity=".77"/>
+<path d="M118 186l36-38 66-19 56-3 31 17-27 19-47 15-74 12Z" fill="url(#ship)" stroke="#c6e7ea" stroke-width="1.4"/>
+<path d="M143 178l53-21 77-17 19 5-33 10-51 17Z" fill="#3c596f"/><path d="M175 157l37-18 37-3-19 14-29 7z" fill="#86e4e6" stroke="#c1f5f4"/>
+<path d="M131 183l33-6 52-4-38 16-31 6zM231 166l33-22 34-3 15 9-27 14-40 14z" fill="#243f58" stroke="#9eb7c9"/>
+<path d="M140 183l-37 16 51-8m110-32l32-10" stroke="#8bdff1" stroke-width="3"/><path d="M130 185l-56 17 64-12" stroke="#5fe4fd" stroke-width="8" filter="url(#glow)"/>
+<path d="M228 176l64 101 56-14-84-93z" fill="#79dcee" opacity=".14"/><path d="M246 173l66 91" stroke="#d3fff2" opacity=".6" stroke-dasharray="4 10"/>
+<path d="M99 118l16-9 15 5-3 9-22 3zM539 188l11-8 9 5-2 10-13 5zM61 220l9-10 13-3 4 11-11 8zM566 145l11-8 11 8-7 7z" fill="#736c8d"/>
+<g fill="#ffd7a6"><circle cx="314" cy="142" r="1.8"/><circle cx="410" cy="223" r="2"/><circle cx="289" cy="204" r="1.2"/><circle cx="468" cy="271" r="1.6"/><circle cx="260" cy="296" r="1.4"/><circle cx="423" cy="174" r="1.2"/></g>
+<path d="M0 399h640" stroke="#887496" opacity=".5"/>
+</svg>

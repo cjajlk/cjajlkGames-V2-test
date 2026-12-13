@@ -2,7 +2,7 @@
 
 `game-catalog.js` référence les onze jeux disponibles : Attrape-les-tous, Breaker
 Nocturne, Ferme nocturne sous la pleine lune, Nocturne Velocity, Nocturne Shift,
-NYR, JetClash, Lumi, Nocturne Runner, Lueur Nocturne et Les Phares oubliés. Ils figurent tous dans « Mes aventures ». Sans trace reconnue,
+NYR, JetClash, Lumi, Nocturne Runner, Lueur Nocturne, Les Phares oubliés et Cœur de basalte. Ils figurent tous dans « Mes aventures ». Sans trace reconnue,
 l’entrée indique « Aucune activité enregistrée pour le moment » et ne fait pas
 augmenter le compteur des jeux joués.
 
@@ -61,3 +61,7 @@ de comportement de la racine n’a été fait pour cette tâche.
 ## Les Phares oubliés
 
 La carte Réflexion ouvre `/games/phares/` dans le même onglet. Le moteur commun enregistre le temps et les CJ sous l’identifiant `phares`, sans reprendre les données du banc d’essai privé. Les seuils de badges existants, notamment les 10 jeux de Conquérant, ne changent pas.
+
+## Cœur de basalte
+
+Carte Réflexion, même onglet et identifiant `basalte`. Le pseudo est lu depuis le compte local du Hub. Comptage via le moteur commun pendant les actions de jeu et la réflexion qui les suit, sans crédit à l’inactivité, dans les menus, les films, ou lorsque l’onglet perd le focus. Les cristaux de campagne ne sont pas des CJ.

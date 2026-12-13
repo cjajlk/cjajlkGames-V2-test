@@ -31,6 +31,75 @@
   const board=$('board'),cells=$('cells'),rays=$('rays'),dialog=$('over'),idxTiles=new Map();
   const modeButtons=[...document.querySelectorAll('[data-mode]')];
   const voyage=$('voyage'),ship=$('ship'),course=$('sailing-path'),landing=$('landing');
+
+  const soundButton=$('sound-toggle'), screenButton=$('fullscreen-toggle'), optionsMessage=$('options-message');
+  const audioKey='phares-oublies.audio.v1';
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  let soundOn=true, context, master, audioReady;
+  try {soundOn=localStorage.getItem(audioKey)!=='off';} catch {}
+  function updateSound(){
+    soundButton.setAttribute('aria-pressed',String(soundOn));
+    $('sound-state').textContent=soundOn?'activé':'coupé';
+    if(master&&context)master.gain.setTargetAtTime(soundOn ? .32 : 0,context.currentTime,.008);
+  }
+  function armAudio(){
+    if(!soundOn||!Audio||document.hidden)return null;
+    try{
+      if(!context){
+        context=new Audio();master=context.createGain();master.gain.value=.32;master.connect(context.destination);
+      }
+      return context.state==='running'?Promise.resolve():context.resume();
+    }catch{return null;}
+  }
+  function tone(start,hz,duration,volume,type='sine',endHz=hz){
+    const osc=context.createOscillator(), envelope=context.createGain();
+    osc.type=type;osc.frequency.setValueAtTime(hz,start);osc.frequency.exponentialRampToValueAtTime(endHz,start+duration);
+    envelope.gain.setValueAtTime(.0001,start);envelope.gain.exponentialRampToValueAtTime(volume,start+.012);envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(envelope);envelope.connect(master);osc.start(start);osc.stop(start+duration+.01);
+    osc.addEventListener('ended',()=>{osc.disconnect();envelope.disconnect();},{once:true});
+  }
+  function sound(kind,gesture=false){
+    if(!soundOn||document.hidden||paused||dialog.open)return;
+    const run=()=>{
+      if(!soundOn||document.hidden||paused||dialog.open||context?.state!=='running')return;
+      try{
+        const t=context.currentTime+.012;
+        if(kind==='mirror'){tone(t,518,.105,.13,'triangle',338);}
+        if(kind==='dock'){tone(t+.075,392,.24,.14);tone(t+.195,523.25,.4,.12);tone(t+.325,659.25,.47,.075);}
+      }catch{}
+    };
+    if(gesture)audioReady=armAudio();
+    if(audioReady)audioReady.then(run).catch(()=>{});else run();
+  }
+  soundButton.addEventListener('click',()=>{
+    soundOn=!soundOn;updateSound();
+    try{localStorage.setItem(audioKey,soundOn?'on':'off');}catch{}
+    if(soundOn)sound('mirror',true);
+  });
+  if(!Audio){soundButton.disabled=true;soundOn=false;}
+  updateSound();
+  function screenState(){
+    const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+    screenButton.setAttribute('aria-pressed',String(active));$('screen-state').textContent=active?'Quitter le plein écran':'Plein écran';
+    optionsMessage.hidden=true;
+  }
+  ['fullscreenchange','webkitfullscreenchange'].forEach(event=>document.addEventListener(event,screenState));
+  screenButton.addEventListener('click',async ()=>{
+    const root=document.documentElement;
+    try{
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        const exit=document.exitFullscreen||document.webkitExitFullscreen;if(!exit)throw Error();await exit.call(document);
+      }else{
+        const enter=root.requestFullscreen||root.webkitRequestFullscreen;if(!enter||document.fullscreenEnabled===false)throw Error();await enter.call(root);
+      }
+      screenState();
+    }catch{
+      optionsMessage.textContent='Plein écran indisponible ici. Essaie d’ouvrir le jeu directement dans Chrome.';
+      optionsMessage.hidden=false;
+    }
+  });
+  screenState();
+
   const colors={
     mirror:'<circle cx="20" cy="20" r="15" fill="#162f3c" stroke="#88cbc4" stroke-opacity=".7"/><path d="M20 6v3m14 11h-3M20 34v-3M6 20h3" stroke="#bdded6" opacity=".8" stroke-linecap="round"/><g class="mirror-glass"><rect x="7" y="16" width="26" height="8" rx="3" fill="#d0eee4" stroke="#448a91"/><path d="M10 19h20" stroke="#fff9d6" stroke-width="2.1" stroke-linecap="round"/><path d="M10 22h20" stroke="#4b909e"/></g>',
     source:'<circle cx="20" cy="20" r="14" fill="#877348" opacity=".62"/><circle cx="20" cy="20" r="10" fill="#281f27" stroke="#ffd78d"/><path d="M20 9l2.5 8.5L31 20l-8.5 2.5L20 31l-2.5-8.5L9 20l8.5-2.5z" fill="#ffefb0"/><circle cx="20" cy="20" r="2" fill="#fffbed"/>',
@@ -141,7 +210,7 @@
     let length=course.getTotalLength(),facing=1,started=null;
     const end=()=>{
       if(trip!==token)return;
-      arriving=false;board.classList.add('arrived');render();
+      arriving=false;board.classList.add('arrived');render();if(animate)sound('dock');
       if(animate&&!dialog.open&&document.activeElement?.tagName!=='DIALOG')$('next').focus({preventScroll:true});
     };
     const position=(t)=>{
@@ -164,7 +233,7 @@
   }
   function rotate(i){
     if(won||paused||dialog.open)return;
-    action();history.push(i);if(history.length>256)history.shift();P.turn(l,state,i);moves=Math.min(99999,moves+1);marked=-1;
+    action();sound('mirror',true);history.push(i);if(history.length>256)history.shift();P.turn(l,state,i);moves=Math.min(99999,moves+1);marked=-1;
     won=P.trace(l,state).reason==='won';
     if(won){
       if(!progress.best[ix]||moves<progress.best[ix])progress.best[ix]=moves;

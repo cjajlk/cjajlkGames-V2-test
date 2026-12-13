@@ -15,3 +15,5 @@
 .tile.mirror.linked{background:radial-gradient(ellipse,#826fb43d,transparent 70%)}.tile.mirror.linked.marked{background:#f8ce7455}
 
 .sheethead{position:sticky;top:0;z-index:2;background:#102936;padding:6px 0 9px;border-bottom:1px solid #749d9e40}.sheethead #close-over{flex:none}.sheethead h2{font-size:clamp(1.13rem,5vw,1.58rem)}
+
+.mast{display:grid;grid-template-columns:1fr auto auto}.mast #identity{max-width:12rem;text-align:right}.game-tools{display:flex;align-items:center;gap:6px;min-width:0}.game-tools .button{min-height:34px;padding:4px 8px;white-space:nowrap}.game-tools .button span[aria-hidden]{color:var(--gold);margin-right:2px}.game-tools #sound-toggle[aria-pressed=false]{color:var(--muted)}#options-message{grid-column:1/-1;color:var(--muted);font-size:.82rem}html:fullscreen{overflow:auto;background:#081724}@media(max-width:600px){.mast{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}.mast #identity{max-width:100%}.game-tools{grid-column:1/-1;justify-content:flex-end}.game-tools .button{min-height:31px;font-size:.79rem}}

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071522">
 <meta name="description" content="Fais pivoter les miroirs, réveille les phares et ramène la barque à travers la brume. Un puzzle nocturne sans chrono.">
-<title>Les Phares oubliés · CJAJLK Games</title><link rel="icon" href="phare.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=7">
-<script src="puzzle.js?v=4" defer></script><script src="game.js?v=7" defer></script></head>
+<title>Les Phares oubliés · CJAJLK Games</title><link rel="icon" href="phare.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=8">
+<script src="puzzle.js?v=8" defer></script><script src="game.js?v=8" defer></script></head>
 <body><header class="mast"><a class="brand" id="hub-link" href="https://cjajlk.github.io/cjajlkGames-V2-test/v2/"><img src="phare.svg" width="30" height="30" alt=""> CJAJLK <b>GAMES</b></a><span id="identity" data-cj-pseudo data-cj-fallback="Mode essai">Mode essai</span><div class="game-tools" role="group" aria-label="Options du jeu"><button id="sound-toggle" type="button" class="button secondary" aria-pressed="true"><span aria-hidden="true">♫</span> Son <span id="sound-state">activé</span></button><button id="fullscreen-toggle" type="button" class="button secondary" aria-pressed="false"><span aria-hidden="true">⛶</span> <span id="screen-state">Plein écran</span></button></div><p id="options-message" role="status" hidden></p></header>
 <main>
 <section class="story" aria-labelledby="title"><div class="coast" aria-hidden="true">
@@ -19,11 +19,12 @@
 <g class="little-boat"><path d="M493 334h50l-9 10h-30z" fill="#f3bc75"/><path d="M516 332v-30l18 30z" fill="#b9d1c9"/><path d="M516 304l-13 28h13z" fill="#6ba6a2"/><path d="M491 350h58" stroke="#e3c28d" opacity=".4" stroke-width="2" stroke-linecap="round"/></g>
 <path d="M492 420l27-26 34-7 32-16 55-17v66z" fill="#0a1825"/><path d="M510 420l40-19 32 4 37-25h21v40z" fill="#102536"/>
 </svg></div>
-<div class="story-copy"><p class="kicker"><i></i> CARTOGRAPHIE NOCTURNE</p><h1 id="title">Les Phares <em>oubliés</em></h1><p class="lead">Tourne les miroirs, rallume les phares et ramène la barque à travers la brume.</p><div class="story-tags"><span>Sans chrono</span><span>24 traversées</span></div></div></section>
+<div class="story-copy"><p class="kicker"><i></i> CARTOGRAPHIE NOCTURNE</p><h1 id="title">Les Phares <em>oubliés</em></h1><p class="lead">Tourne les miroirs, rallume les phares et ramène la barque à travers la brume.</p><div class="story-tags"><span>Sans chrono</span><span>30 traversées</span></div></div></section>
 <section class="game" aria-label="Plateau des Phares oubliés">
-<div class="modes" role="group" aria-label="Difficulté"><button class="button secondary" type="button" data-mode="easy">Facile</button><button class="button secondary" type="button" data-mode="normal" aria-pressed="true">Normal</button><button class="button secondary" type="button" data-mode="hard">Difficile</button></div>
+<div class="modes" role="group" aria-label="Difficulté"><button class="button secondary" type="button" data-mode="easy">Facile</button><button class="button secondary" type="button" data-mode="normal" aria-pressed="true">Normal</button><button class="button secondary" type="button" data-mode="hard">Difficile</button><button class="button secondary" type="button" data-mode="expert">Expert</button></div>
 <div class="chapter"><div><p class="kicker" id="region">ANSE DES BRUMES</p><h2 id="chapter-title">La veilleuse</h2></div><button id="map" class="button secondary" type="button" aria-label="Ouvrir la carte des traversées"><span aria-hidden="true">⌘</span> Carte</button></div>
 <p class="brief" id="brief"></p>
+<div class="move-budget" id="move-budget" hidden><strong id="budget-label"></strong><small>Un jumelage = 1 coup · sans annulation ni indice</small></div>
 <div class="water-board" id="board" aria-label="Plateau de réflexion maritime">
 <div id="cells" class="cells"></div>
 <svg id="rays" viewBox="0 0 600 600" aria-hidden="true"><defs><filter id="beamGlow"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="beamGradient"><stop stop-color="#f7bb70"/><stop offset="1" stop-color="#fff5ce"/></linearGradient></defs><path class="halo"/><path class="beam"/><path class="pulse"/></svg>

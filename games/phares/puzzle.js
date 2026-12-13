@@ -107,8 +107,30 @@
       'Sept balises, trois jumelages et des croisements : rallume l’ensemble sans laisser une seule vigie dans la brume.')
   );
 
-  const campaigns={easy,normal,hard};
-  const titles={easy:'Facile',normal:'Normal',hard:'Difficile'};
+
+  function expertStage(name,route,buoys,rocks,decoys,aligned,links,budget){
+    const l=challenge(name,route,buoys,rocks,decoys,aligned,links,
+      'Éclaire toutes les balises. Les miroirs portant la même lettre tournent ensemble.');
+    l.region='Les Feux de l’Extrême';l.budget=budget;
+    return l;
+  }
+  const expert=[
+    expertStage('L’ombre du cap',[[0,5],[2,5],[2,1],[5,1],[5,4],[3,4],[3,2],[6,2]],
+      [[2,3],[4,1],[5,3],[4,4],[4,2]],[[0,2],[6,5],[3,6]],[[1,4,0],[4,5,1]],[1,3],[[0,4]],5),
+    expertStage('Le cercle des guetteurs',[[6,0],[6,3],[4,3],[4,6],[1,6],[1,1],[3,1],[3,4],[0,4]],
+      [[6,2],[4,5],[2,6],[1,3],[3,2]],[[5,4],[0,1],[2,0]],[[2,2,1],[5,1,0]],[0],[[1,5]],7),
+    expertStage('La traversée à rebours',[[0,6],[3,6],[3,4],[6,4],[6,1],[2,1],[2,5],[5,5],[5,3],[0,3]],
+      [[1,6],[5,4],[6,2],[4,1],[2,2],[4,5],[3,3]],[[0,1],[4,0],[6,6]],[[1,4,0],[4,2,1]],[2],[[0,5],[1,6]],5),
+    expertStage('La rose des récifs',[[6,6],[6,2],[2,2],[2,5],[0,5],[0,0],[5,0],[5,4],[3,4],[3,1],[1,1]],
+      [[6,4],[4,2],[2,3],[0,2],[3,0],[5,3],[4,4]],[[6,0],[4,5],[1,6]],[[1,3,1],[4,3,0]],[1],[[0,5],[2,7]],6),
+    expertStage('La mer aux huit feux',[[0,2],[1,2],[1,6],[5,6],[5,4],[3,4],[3,1],[6,1],[6,5],[2,5],[2,0],[4,0]],
+      [[1,4],[4,6],[4,4],[3,3],[5,1],[6,3],[4,5],[2,2]],[[5,0],[0,4],[0,6]],[[4,2,0],[0,0,1]],[3],[[0,5],[1,6],[2,9]],6),
+    expertStage('Le phare de minuit',[[5,5],[4,5],[4,0],[1,0],[1,4],[0,4],[0,6],[6,6],[6,2],[3,2],[3,4],[5,4],[5,1],[2,1]],
+      [[4,3],[2,0],[1,2],[0,5],[2,6],[6,3],[4,2],[5,3],[3,1]],[[0,1],[2,4],[5,0]],[[6,0,1],[2,3,0],[2,5,1]],[2],[[0,6],[1,8],[3,10]],8)
+  ];
+
+  const campaigns={easy,normal,hard,expert};
+  const titles={easy:'Facile',normal:'Normal',hard:'Difficile',expert:'Expert'};
   const solutionCache=new WeakMap();
   function boatRoute(l,state){
     const {points,reason}=trace(l,state);

@@ -6,7 +6,7 @@
   const LEGACY='phares-oublies.progress.v1', KEY='phares-oublies.progress.v2';
   const canonical='https://cjajlk.github.io',hubPath='/cjajlkGames-V2-test';
   const inHub=location.origin===canonical&&new RegExp('^'+hubPath+'/games/phares/(?:index\\.html)?$').test(location.pathname);
-  const modes=['easy','normal','hard'], campaign=Object.fromEntries(modes.map(m=>[m,{level:0,best:{},run:null}]));
+  const modes=['easy','normal','hard','expert'], campaign=Object.fromEntries(modes.map(m=>[m,{level:0,best:{},run:null}]));
   let mode='normal',storageMessage='';
   const validMoves=v=>Number.isSafeInteger(v)&&v>=0&&v<=99999;
   function loadCampaign(data,m){
@@ -17,7 +17,7 @@
     }
     if(Number.isInteger(data.level)&&data.level>=0&&data.level<=Math.min(Object.keys(dest.best).length,list.length-1))dest.level=data.level;
     const run=data.run,l=list[dest.level];
-    if(run?.i===dest.level&&Array.isArray(run.state)&&run.state.length===l.mirrors.length&&run.state.every(v=>v===0||v===1)&&validMoves(run.moves)){
+    if(run?.i===dest.level&&Array.isArray(run.state)&&run.state.length===l.mirrors.length&&run.state.every(v=>v===0||v===1)&&validMoves(run.moves)&&(!l.budget||run.moves<=l.budget)){
       if((l.links||[]).every(([a,b])=>(run.state[a]===l.mirrors[a][2])===(run.state[b]===l.mirrors[b][2]))&&(P.trace(l,run.state).reason!=='won'||dest.best[dest.level]))dest.run={i:run.i,state:run.state.slice(),moves:run.moves};
     }
   }
@@ -114,7 +114,8 @@
     catch{storageMessage=' · Sauvegarde indisponible';}
   }
   function suspend(){previous=null;try{window.CJEngine?.suspend?.();}catch{}}
-  function active(){return !won&&!paused&&!dialog.open&&!document.hidden&&document.hasFocus()&&performance.now()-lastAction<75000;}
+  const exhausted=()=>!!l.budget&&!won&&moves>=l.budget;
+  function active(){return !won&&!exhausted()&&!paused&&!dialog.open&&!document.hidden&&document.hasFocus()&&performance.now()-lastAction<75000;}
   window.getGameState=()=>({running:active(),paused:!active()});
   function action(){lastAction=performance.now();}
   if(inHub){
@@ -170,6 +171,9 @@
     cells.style.setProperty('--size',size);
     board.setAttribute('aria-label','Plateau de '+size+' cases sur '+size);
     modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    board.closest('.game').classList.toggle('is-expert',mode==='expert');
+    $('undo').hidden=mode==='expert';$('hint').hidden=mode==='expert';
+    $('move-budget').hidden=mode!=='expert';
     const mirrorAt=new Map(l.mirrors.map(([x,y],i)=>[P.k(x,y),i]));
     const reefs=new Set(l.rocks.map(c=>P.k(...c))),buoys=new Set(l.buoys.map(c=>P.k(...c)));
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
@@ -195,7 +199,7 @@
   }
   const descriptions={lost:'Le rayon se perd dans la mer. Essaie un autre angle.',reef:'Un récif arrête le rayon.',loop:'Le rayon revient sur ses pas.',unlit:'Le phare attend : il reste des balises à éclairer.',won:'Phare rallumé. La barque est arrivée.'};
   function render(message){
-    const result=P.trace(l,state);
+    const result=P.trace(l,state), failed=exhausted();
     const step=600/(l.size||P.SIZE);
     const d=result.points.map(([x,y],i)=>(i?'L':'M')+(x*step)+' '+(y*step)).join(' ');
     for(const line of rays.querySelectorAll('path'))line.setAttribute('d',d);
@@ -203,13 +207,15 @@
       const node=idxTiles.get(P.k(x,y));
       node.style.setProperty('--turn',state[i]?'45deg':'-45deg');node.classList.toggle('marked',i===marked||P.twin(l,marked)?.includes(i)===true);
       node.setAttribute('aria-label','Miroir '+(i+1)+', ligne '+(y+1)+', colonne '+(x+1)+', '+(state[i]?'incliné vers la droite en descendant':'incliné vers la droite en montant')+(node.dataset.link?' · jumelage '+node.dataset.link+', les deux miroirs pivotent ensemble':'')+'. Pivoter');
-      node.disabled=won;
+      node.disabled=won||failed;
     });
     l.buoys.forEach(c=>idxTiles.get(P.k(...c)).classList.toggle('is-lit',result.lit.has(P.k(...c))));
     idxTiles.get(P.k(...l.goal)).classList.toggle('is-lit',won);
-    board.classList.toggle('won',won);
+    board.classList.toggle('won',won);board.classList.toggle('exhausted',failed);
+    if(l.budget){const left=Math.max(0,l.budget-moves);$('budget-label').textContent=left+' / '+l.budget+' coups restants';$('move-budget').classList.toggle('is-low',left>0&&left<=2);$('move-budget').classList.toggle('is-empty',left===0);}
+    $('restart').textContent=failed?'Réessayer':'Rejouer';
     $('signal').classList.toggle('lit',won);
-    $('status').textContent=message||(arriving?'Phare rallumé. La barque approche…':won?descriptions.won:moves===0&&result.reason!=='unlit'?'Choisis un miroir pour le faire pivoter.':descriptions[result.reason])+(l.buoys.length?' · '+result.lit.size+'/'+l.buoys.length+' balises':'');
+    $('status').textContent=message||(failed?'Plus de coups. Réessaie cette énigme : tes records sont conservés.':arriving?'Phare rallumé. La barque approche…':won?descriptions.won:moves===0&&result.reason!=='unlit'?'Choisis un miroir pour le faire pivoter.':descriptions[result.reason])+(l.buoys.length?' · '+result.lit.size+'/'+l.buoys.length+' balises':'');
     $('undo').disabled=won||!history.length;$('hint').disabled=won;
     $('progress').textContent=P.titles[mode]+' · '+(ix+1)+' / '+list.length+' · '+moves+' mouvement'+(moves===1?'':'s')+' · '+Object.keys(progress.best).length+'/'+list.length+' rallumées'+storageMessage;
     $('next').hidden=!won||arriving;$('next').textContent=ix===list.length-1?'Ouvrir le carnet':'Traversée suivante';
@@ -255,7 +261,7 @@
     });
   }
   function rotate(i){
-    if(won||paused||dialog.open)return;
+    if(won||exhausted()||paused||dialog.open)return;
     action();sound('mirror',true);history.push(i);if(history.length>256)history.shift();P.turn(l,state,i);showTwinGuide(i);moves=Math.min(99999,moves+1);marked=-1;
     won=P.trace(l,state).reason==='won';
     if(won){
@@ -263,8 +269,9 @@
       suspend();
     }
     if(won)arriving=true;
+    if(exhausted())suspend();
     save();render();
-    if(won)showArrival(true);
+    if(won)showArrival(true);else if(exhausted())$('restart').focus({preventScroll:true});
   }
   function openLevel(i, force){
     if(!Number.isInteger(i)||i<0||i>=list.length||i>Object.keys(progress.best).length)return;
@@ -274,11 +281,11 @@
     save();paintBoard();render();cells.querySelector('button')?.focus({preventScroll:true});
   }
   $('undo').addEventListener('click',()=>{
-    if(!history.length||won||paused)return;
+    if(l.budget||!history.length||won||paused)return;
     action();const last=history.pop();P.turn(l,state,last);showTwinGuide(last);marked=-1;moves=Math.max(0,moves-1);save();render('Dernier mouvement annulé.');
   });
   $('hint').addEventListener('click',()=>{
-    if(won||paused)return;
+    if(l.budget||won||paused)return;
     action();
     const fits=P.solutions(l).map(s=>s.map((v,i)=>v===state[i]?null:i).filter(i=>i!==null)).sort((a,b)=>a.length-b.length);
     marked=fits[0]?.[0]??-1;

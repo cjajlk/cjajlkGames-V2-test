@@ -19,12 +19,18 @@
     pending = window.CJV2AccountTransactions.update(player => {
       if (!object(player.items) || !object(player.items.unlockedBadges)) return { ok: false, code: 'invalid' };
       const missing = window.CJBadgeProgress.read(player).filter(badge => enabled.has(badge.id) && badge.eligible === true && !Object.hasOwn(player.items.unlockedBadges, badge.id));
-      if (!missing.length) return { ok: true, changed: false };
       const badges = { ...player.items.unlockedBadges };
       const now = Date.now();
       // Same native receipt shape as unlockBadge: no new player field or storage key.
       for (const badge of missing) badges[badge.id] = { unlockedAt: now, price: null };
-      player.items = { ...player.items, unlockedBadges: badges };
+      const avatar = 'nocturne_avatar_09', first = 'nocturne_badge_01';
+      const previousCosmetics = player.items.unlockedCosmetics;
+      const qualifies = Object.hasOwn(badges, first) && (badges[first] === true || object(badges[first]));
+      const grantsFox = qualifies && (previousCosmetics === undefined || object(previousCosmetics))
+        && (!Object.hasOwn(previousCosmetics || {}, avatar) || !previousCosmetics[avatar]);
+      if (!missing.length && !grantsFox) return { ok: true, changed: false };
+      player.items = { ...player.items, unlockedBadges: badges,
+        ...(grantsFox ? { unlockedCosmetics: { ...previousCosmetics, [avatar]: { unlockedAt: now, source: 'badge', badgeId: first } } } : {}) };
       return { ok: true, changed: true };
     }).then(result => {
       lastError = result.ok ? '' : 'Attribution suspendue : sauvegarde non confirmée ou verrou indisponible. Réessaie en rouvrant le profil.';

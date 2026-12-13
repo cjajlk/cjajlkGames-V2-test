@@ -58,6 +58,7 @@
   function condition(item) {
     if (item.family) return window.CJBadgeProgress.read().find(p => p.id === item.id)?.condition || 'Suivi indisponible';
     if (item.availability === "pending") return "À débloquer prochainement";
+    if (item.badgeId === 'nocturne_badge_01') return item.owned ? 'Récompense du badge Premier Pas.' : 'Gratuit · Obtiens Premier Pas : 3 jeux et 1 heure active au total.';
     const shop = CJShopConfig.items.find(s => s.id === item.id && s.type === item.type);
     if (shop) return `${shop.priceCJ} CJ en boutique${shop.available ? '' : ' · Événement actuellement fermé'}`;
     const collection = CJCollectionsConfig.collections.find(c => c.backgroundId === item.id);
@@ -72,20 +73,45 @@
       const name = node('h3', 'avatar-name', item.label); tile.append(name);
       const button = node('button', 'avatar-thumbnail'); button.type = 'button';
       button.setAttribute('aria-label', item.label + (item.equipped ? ' · Équipé' : item.owned ? ' · Possédé' : ' · Verrouillé') + ' · Voir les détails');
-      if (item.src) { const img = node('img'); img.src = item.src; img.alt = ''; img.loading = 'lazy'; button.append(img); } else button.append(node('span', 'legacy-badge-icon', item.label.split(' ')[0]));
+      if (item.src) { const img = node('img'); img.src = item.src; img.alt = ''; img.loading = 'lazy'; if (item.crop === 'portrait') img.classList.add('avatar-portrait-crop'); button.append(img); } else button.append(node('span', 'legacy-badge-icon', item.label.split(' ')[0]));
       if (!item.owned || item.equipped) { const state = node('span', 'avatar-indicator', item.equipped ? '✓' : '🔒'); state.setAttribute('aria-hidden', 'true'); button.append(state); }
       if (item.equipped) { tile.classList.add('is-equipped'); button.setAttribute('aria-current', 'true'); }
-      button.addEventListener('click', () => { previewReturn = { container: item.type === 'badge' ? 'badge-catalog' : 'cosmetic-catalog', id: item.id, type: item.type }; showPreview(item); }); tile.append(button); return tile;
+      button.addEventListener('click', () => { previewReturn = { container: item.type === 'badge' ? 'badge-catalog' : 'cosmetic-catalog', id: item.id, type: item.type }; showPreview(item); }); tile.append(button); if (item.badgeId && !item.owned) tile.append(node('p', 'avatar-tile-condition', 'Badge Premier Pas')); return tile;
     }
     if (item.src) { const img = node('img'); img.src = item.src; img.alt = ''; img.loading = 'lazy'; tile.append(img); } else tile.append(node('div', 'badge-symbol', item.label.split(' ')[0]));
     tile.append(node('span', 'cosmetic-state', item.equipped ? 'Équipé' : item.owned ? 'Débloqué' : item.availability === 'pending' ? 'Bientôt disponible' : 'À découvrir'), node('h3', '', item.label), node('p', 'cosmetic-condition', condition(item)));
     const button = node('button', 'preview-button', 'Voir l’aperçu'); button.type = 'button'; button.addEventListener('click', () => { previewReturn = { container: button.closest('#badge-catalog') ? 'badge-catalog' : 'cosmetic-catalog', id: item.id, type: item.type }; showPreview(item); }); tile.append(button); return tile;
   }
-  function renderCosmetics() { const container = document.getElementById('cosmetic-catalog'); container.classList.toggle('avatar-grid', cosmeticFilter === 'avatar'); const focused = document.activeElement?.closest('.cosmetic-tile')?.querySelector('h3')?.textContent; container.replaceChildren(...cosmetics().filter(item => item.type === cosmeticFilter).map(cosmeticTile)); if (focused) [...container.children].find(c => c.querySelector('h3').textContent === focused)?.querySelector('button').focus(); }
+  function renderGallery(container, items, isFuture) {
+    const selector = '[data-cosmetic-id]', active = document.activeElement;
+    const wasOpen = container.querySelector(':scope > details.future-unlocks')?.open || false;
+    const focused = container.contains(active) ? active.closest(selector)?.dataset.cosmeticId : null;
+    const summaryFocused = active === container.querySelector(':scope > details.future-unlocks > summary');
+    const ready = [], future = [];
+    for (const item of items) (isFuture(item) ? future : ready).push(item);
+    container.replaceChildren(...ready.map(cosmeticTile));
+    if (future.length) {
+      const details = node('details', 'future-unlocks'); details.open = wasOpen;
+      const label = node('summary', '', 'À venir · ' + future.length);
+      const grid = node('div', 'future-unlocks-grid');
+      grid.append(...future.map(cosmeticTile));
+      details.append(label, grid); container.append(details);
+      if (summaryFocused) label.focus({preventScroll:true});
+    }
+    if (focused) [...container.querySelectorAll(selector)].find(tile => tile.dataset.cosmeticId === focused)?.querySelector('button')?.focus({preventScroll:true});
+  }
+  function renderCosmetics() {
+    const container = document.getElementById('cosmetic-catalog');
+    container.classList.toggle('avatar-grid', cosmeticFilter === 'avatar');
+    const items = cosmetics().filter(item => item.type === cosmeticFilter);
+    renderGallery(container, items, item => item.type === 'avatar' && !item.owned && item.availability === 'pending');
+  }
   function renderBadges() {
-    const container = document.getElementById('badge-catalog'); container.classList.add('badge-grid'); container.replaceChildren();
+    const container = document.getElementById('badge-catalog'); container.classList.add('badge-grid');
     const retiredCards = new Set(['explorer', 'fidele', 'centre', 'paques']);
-    for (const item of cosmetics().filter(item => item.type === 'badge' && !retiredCards.has(item.id))) { const card = cosmeticTile(item); container.append(card); }
+    const items = cosmetics().filter(item => item.type === 'badge' && !retiredCards.has(item.id));
+    const active = new Set(window.CJBadgeProgress.read().filter(item => item.activation).map(item => item.id));
+    renderGallery(container, items, item => !!item.family && !item.owned && !active.has(item.id));
   }
 
   function renderStats(profile) {
@@ -106,11 +132,18 @@
   }
   const previewDialog = document.getElementById('cosmetic-preview');
   function showPreview(item) {
-    preview = item; previewDialog.classList.toggle('avatar-detail', item.type === 'avatar' || !!item.family); previewDialog.querySelector('.detail-portrait')?.remove(); if (item.type === 'avatar' || item.family) { const portrait = node('img', 'detail-portrait'); portrait.src = item.src; portrait.alt = item.label; document.getElementById('preview-card').before(portrait); } const profile = CJDashboardProfile.read(), card = document.getElementById('preview-card'); card.replaceChildren();
+    preview = item; previewDialog.classList.toggle('avatar-detail', item.type === 'avatar' || !!item.family); previewDialog.querySelector('.detail-portrait-frame, .detail-portrait')?.remove();
+    if (item.type === 'avatar' || item.family) {
+      const portrait = node('img', 'detail-portrait'); portrait.src = item.src; portrait.alt = item.label;
+      if (item.crop === 'portrait') {
+        portrait.classList.add('avatar-portrait-crop');
+        const frame = node('div', 'detail-portrait-frame'); frame.append(portrait); document.getElementById('preview-card').before(frame);
+      } else document.getElementById('preview-card').before(portrait);
+    } const profile = CJDashboardProfile.read(), card = document.getElementById('preview-card'); card.replaceChildren();
     previewDialog.classList.toggle('badge-detail', !!item.family);
     const background = item.type === 'background' ? item : profile.background, avatar = item.type === 'avatar' ? item : profile.avatar;
     card.style.backgroundImage = background ? `linear-gradient(0deg,#090d1ede,transparent),url(${JSON.stringify(background.src)})` : '';
-    const image = node('div', 'preview-avatar'); if (avatar) { const img = node('img'); img.src = avatar.src; img.alt = ''; image.append(img); } else image.textContent = '☾';
+    const image = node('div', 'preview-avatar'); if (avatar) { const img = node('img'); img.src = avatar.src; img.alt = ''; if (avatar.crop === 'portrait') img.classList.add('avatar-portrait-crop'); image.append(img); } else image.textContent = '☾';
     card.append(image, node('span', 'eyebrow', 'APERÇU · NON ENREGISTRÉ'), node('h3', '', profile.pseudo || 'Profil joueur'), node('p', '', item.type === 'badge' ? item.label : profile.selected ? CJProfileCatalog.badge(profile.selected) : 'Aucun titre équipé'));
     document.getElementById('preview-heading').textContent = item.label;
     const badgeProgress = item.family ? window.CJBadgeProgress.read().find(p => p.id === item.id) : null;
@@ -133,7 +166,7 @@
     if (!previewDialog.open) previewDialog.showModal();
   }
   for (const id of ['preview-close', 'preview-cancel']) document.getElementById(id).addEventListener('click', () => previewDialog.close());
-  previewDialog.addEventListener('close', () => { const target = [...document.getElementById(previewReturn?.container || 'cosmetic-catalog').children].find(card => card.dataset.cosmeticId === previewReturn?.id && card.dataset.cosmeticType === previewReturn?.type); (target?.querySelector('button') || document.getElementById('personalize')).focus({ preventScroll: true }); });
+  previewDialog.addEventListener('close', () => { const target = [...document.getElementById(previewReturn?.container || 'cosmetic-catalog').querySelectorAll('[data-cosmetic-id]')].find(card => card.dataset.cosmeticId === previewReturn?.id && card.dataset.cosmeticType === previewReturn?.type); (target?.querySelector('button') || document.getElementById('personalize')).focus({ preventScroll: true }); });
   document.getElementById('preview-equip').addEventListener('click', async () => {
     if (!preview) return; const button = document.getElementById('preview-equip'); button.disabled = true;
     const id = preview.family && CJDashboardProfile.read().selected === preview.id ? null : preview.id;

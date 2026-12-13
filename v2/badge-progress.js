@@ -13,11 +13,11 @@
     const seconds = valid ? time.totalSeconds : null;
     const ids = new Set(registry.map(game => game.id));
     const aliases = { 'nocturne-velocity': 'velocity', 'nocturne-shift': 'shift', 'nocturne-runner': 'runner' };
-    const played = new Set(); let unknown = false;
+    const played = new Map(); let unknown = false;
     if (valid) for (const [id, duration] of Object.entries(map)) {
       if (!duration) continue;
       const canonical = aliases[id] || id;
-      if (ids.has(canonical)) played.add(canonical); else unknown = true;
+      if (ids.has(canonical)) played.set(canonical, Math.max(played.get(canonical) || 0, duration)); else unknown = true;
     }
     const discovery = part('Jeux distincts avec temps actif enregistré', valid ? played.size : null, 0,
       unknown ? 'Identifiants non reconnus exclus du compte ; historique potentiellement incomplet.' : 'Un jeu sans temps actif enregistré ne compte pas ; les historiques effacés ne sont pas reconstruits.');
@@ -56,7 +56,8 @@
       if (index <= 15) {
         const rule = window.CJBadgeRules.rules.find(r => r.id === item.id);
         condition = window.CJBadgeRules.description(item.id, null).split(' Acquisition non activée')[0].replace(' Suivi en préparation.', '');
-        if (index <= 5) parts = [{ ...discovery, target: rule.games, done: discovery.value === null ? null : discovery.value >= rule.games }, part('Temps actif total (secondes)', seconds, 3600)];
+        if (rule.secondsPerGame) parts = [part('Jeux avec au moins 30 minutes actives', valid ? [...played.values()].filter(duration => duration >= rule.secondsPerGame).length : null, rule.games)];
+        else if (index <= 5) parts = [{ ...discovery, target: rule.games, done: discovery.value === null ? null : discovery.value >= rule.games }, part('Temps actif total (secondes)', seconds, 3600)];
         else if (index <= 10) parts = [part('Temps actif total (secondes)', seconds, rule.seconds)];
         else { parts = [part('Ancienneté certifiée (mois)', null, rule.months), part('Temps actif total (secondes)', seconds, rule.seconds), part('Jours actifs distincts certifiés', null, rule.days)]; waiting = true; }
         eligible = waiting ? null : all(parts);

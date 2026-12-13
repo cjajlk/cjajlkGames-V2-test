@@ -80,8 +80,10 @@
     "label": "Renard astral",
     "src": "assets/avatars/nocturnes/nocturne_avatar_09.webp",
     "type": "avatar",
-    "availability": "pending",
-    "acquisition": false
+    "availability": "badge",
+    "acquisition": true,
+    "badgeId": "nocturne_badge_01",
+    "crop": "portrait"
   },
   {
     "id": "nocturne_avatar_10",

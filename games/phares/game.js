@@ -141,8 +141,31 @@
       requestAnimationFrame(tick);
     });
   }
+
+  const twinGuide=$('twin-guide'), twinLine=twinGuide.querySelector('path'), twinEnds=[...twinGuide.querySelectorAll('circle')];
+  let twinTimer=0,twinTiles=[];
+  function clearTwinGuide(){
+    clearTimeout(twinTimer);twinGuide.setAttribute('hidden','');
+    for(const node of twinTiles)node?.classList.remove('twin-signal');
+    twinTiles=[];$('twin-notice').textContent='';
+  }
+  function showTwinGuide(i){
+    const pair=P.twin(l,i);
+    clearTwinGuide();
+    if(!pair)return;
+    const letter=String.fromCharCode(65+l.links.indexOf(pair)),step=600/(l.size||P.SIZE);
+    const points=pair.map(n=>l.mirrors[n].slice(0,2).map(v=>(v+.5)*step));
+    twinLine.setAttribute('d','M'+points[0].join(' ')+'L'+points[1].join(' '));
+    twinEnds.forEach((c,n)=>{c.setAttribute('cx',points[n][0]);c.setAttribute('cy',points[n][1]);});
+    twinTiles=pair.map(n=>idxTiles.get(P.k(...l.mirrors[n].slice(0,2))));
+    for(const node of twinTiles)node?.classList.add('twin-signal');
+    twinGuide.dataset.pair=letter;twinGuide.removeAttribute('hidden');
+    $('twin-notice').textContent='Les deux miroirs '+letter+' pivotent ensemble.';
+    twinTimer=setTimeout(clearTwinGuide,1550);
+  }
+
   function paintBoard(){
-    cells.replaceChildren();idxTiles.clear();
+    clearTwinGuide();cells.replaceChildren();idxTiles.clear();
     const size=l.size||P.SIZE;
     cells.style.setProperty('--size',size);
     board.setAttribute('aria-label','Plateau de '+size+' cases sur '+size);
@@ -233,7 +256,7 @@
   }
   function rotate(i){
     if(won||paused||dialog.open)return;
-    action();sound('mirror',true);history.push(i);if(history.length>256)history.shift();P.turn(l,state,i);moves=Math.min(99999,moves+1);marked=-1;
+    action();sound('mirror',true);history.push(i);if(history.length>256)history.shift();P.turn(l,state,i);showTwinGuide(i);moves=Math.min(99999,moves+1);marked=-1;
     won=P.trace(l,state).reason==='won';
     if(won){
       if(!progress.best[ix]||moves<progress.best[ix])progress.best[ix]=moves;
@@ -252,7 +275,7 @@
   }
   $('undo').addEventListener('click',()=>{
     if(!history.length||won||paused)return;
-    action();P.turn(l,state,history.pop());marked=-1;moves=Math.max(0,moves-1);save();render('Dernier mouvement annulé.');
+    action();const last=history.pop();P.turn(l,state,last);showTwinGuide(last);marked=-1;moves=Math.max(0,moves-1);save();render('Dernier mouvement annulé.');
   });
   $('hint').addEventListener('click',()=>{
     if(won||paused)return;

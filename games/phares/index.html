@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071522">
 <meta name="description" content="Fais pivoter les miroirs, réveille les phares et ramène la barque à travers la brume. Un puzzle nocturne sans chrono.">
-<title>Les Phares oubliés · CJAJLK Games</title><link rel="icon" href="phare.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=6">
-<script src="puzzle.js?v=4" defer></script><script src="game.js?v=6" defer></script></head>
+<title>Les Phares oubliés · CJAJLK Games</title><link rel="icon" href="phare.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=7">
+<script src="puzzle.js?v=4" defer></script><script src="game.js?v=7" defer></script></head>
 <body><header class="mast"><a class="brand" id="hub-link" href="https://cjajlk.github.io/cjajlkGames-V2-test/v2/"><img src="phare.svg" width="30" height="30" alt=""> CJAJLK <b>GAMES</b></a><span id="identity" data-cj-pseudo data-cj-fallback="Mode essai">Mode essai</span><div class="game-tools" role="group" aria-label="Options du jeu"><button id="sound-toggle" type="button" class="button secondary" aria-pressed="true"><span aria-hidden="true">♫</span> Son <span id="sound-state">activé</span></button><button id="fullscreen-toggle" type="button" class="button secondary" aria-pressed="false"><span aria-hidden="true">⛶</span> <span id="screen-state">Plein écran</span></button></div><p id="options-message" role="status" hidden></p></header>
 <main>
 <section class="story" aria-labelledby="title"><div class="coast" aria-hidden="true">
@@ -27,10 +27,12 @@
 <div class="water-board" id="board" aria-label="Plateau de réflexion maritime">
 <div id="cells" class="cells"></div>
 <svg id="rays" viewBox="0 0 600 600" aria-hidden="true"><defs><filter id="beamGlow"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="beamGradient"><stop stop-color="#f7bb70"/><stop offset="1" stop-color="#fff5ce"/></linearGradient></defs><path class="halo"/><path class="beam"/><path class="pulse"/></svg>
+<svg id="twin-guide" viewBox="0 0 600 600" aria-hidden="true" hidden><path/><circle r="25"/><circle r="25"/></svg>
 <div class="mist" aria-hidden="true"></div>
 <svg id="voyage" viewBox="0 0 600 600" aria-hidden="true" visibility="hidden"><defs><linearGradient id="sail" x2="0" y2="1"><stop stop-color="#c5f5ff"/><stop offset="1" stop-color="#4ab7f0"/></linearGradient></defs><path id="sailing-path" fill="none" stroke="none"/><circle id="landing" r="13"/><g id="ship"><g class="ship-art"><path class="ship-wake" d="M-39 9q13-9 24 0m-15 6q12-8 22-2m-30 7q8-5 14-3"/><path d="M-23 5h48l-8 11h-31z" fill="#12456d" stroke="#041825" stroke-width="4"/><path d="M-5 2v-32l23 32z" fill="url(#sail)" stroke="#041825" stroke-width="3"/><path d="M-9-24L-21 2h12z" fill="#b0edff" stroke="#041825" stroke-width="2.5"/><path d="M-17 10h34" fill="none" stroke="#bcefff" stroke-width="1.7" stroke-linecap="round"/><path d="M-5-26v31" stroke="#0a3453" stroke-width="2.3"/></g></g></svg>
 </div>
 <div class="message" aria-live="polite"><span id="signal" aria-hidden="true"></span><span id="status"></span></div>
+<p id="twin-notice" class="twin-notice" role="status" aria-live="polite"></p>
 <div id="actions" class="actions"><button id="undo" class="button secondary" type="button">Annuler</button><button id="hint" class="button secondary" type="button">Indice</button><button id="restart" class="button secondary" type="button">Rejouer</button><button id="pause" class="button secondary" type="button">Pause</button></div>
 <button id="next" type="button" class="button primary wide" hidden>Traversée suivante</button>
 <p id="progress" class="progress"></p>

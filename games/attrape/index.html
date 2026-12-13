@@ -6,12 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
     <title>Attrape-les-tous</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=atl-p2" />
  </head>
  <body> 
 
 
 
+<p id="atl-save-warning" class="atl-save-warning" role="status" hidden>Sauvegarde illisible : les données d’origine sont conservées. Tu peux jouer, mais cette session ne sauvegarde pas et la boutique est en lecture seule.</p>
     <!-- 🌙 MENU PRINCIPAL -->
     <div id="mainMenu" class="menu-visible">
         <div class="menu-panel">
@@ -25,8 +26,8 @@
 
             <div id="playerBadge" class="player-badge hidden"></div>
 
-            <button class="menu-btn" onclick="openGameModes()" data-i18n="TEXT_GAME_MODES">Mode de jeu</button>
-            <button class="menu-btn" onclick="openShop()" data-i18n="TEXT_SHOP">Boutique</button>
+            <button class="menu-btn" onclick="openGameModes()" data-atl-loading disabled data-i18n="TEXT_GAME_MODES">Mode de jeu</button>
+            <button class="menu-btn" onclick="openShop()" data-atl-loading disabled data-i18n="TEXT_SHOP">Boutique</button>
             <button class="menu-btn" onclick="openProfile()" data-i18n="TEXT_PROFILE">Profil Joueur</button>
             <button class="menu-btn" onclick="window.location.href='pages/library.html'">📖 Bibliothèque nocturne</button>
                         <button class="menu-btn" onclick="redirectToKoFi()" data-i18n="TEXT_SUPPORT">aide le créateur</button>
@@ -368,18 +369,19 @@
 <!-- SCRIPTS TOUJOURS À LA FIN -->
 <!-- ========================= -->
 
-<script src="js/loader.js"></script>
-<script src="js/engine/assetsmap.js"></script>
+<script src="js/saveSafety.js?v=atl-p1"></script>
+<script src="js/loader.js?v=atl-p2"></script>
+<script src="js/engine/assetsmap.js?v=atl-p2"></script>
 <script src="../../core/cjAccount.js" data-universal="true"></script>
 <script src="../../core/cjEngine.js"></script>
 <script src="js/eventManager.js"></script>
 <script src="js/feedbackPopup.js"></script>
 <script src="js/translations.js"></script>
-<script src="js/game.js"></script>
-<script src="js/campaign.js"></script>
+<script src="js/game.js?v=atl-p3"></script>
+<script src="js/campaign.js?v=atl-p1"></script>
 <script src="js/options.js"></script>
 <script src="js/menuCharacters.js"></script>
-<script src="js/shop.js"></script>
+<script src="js/shop.js?v=atl-p1"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -397,7 +399,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         await GameAssets.load(menuExtras);
 
-        showMainMenu();
+        await loadCampaignData();
+        loadCampaignProgress();
+        document.querySelectorAll("[data-atl-loading]").forEach(button => { button.disabled = false; });
+        const params = new URLSearchParams(location.search);
+        if (params.get("mode") === "campaign" && params.get("world")) {
+            await startCampaignMode(params.get("world"), params.get("level"));
+        } else {
+            showMainMenu();
+        }
+    }).catch(error => {
+        console.error("Chargement du jeu :", error);
+        const status = document.getElementById("atl-save-warning");
+        status.textContent = "Le jeu n’a pas fini de charger. Recharge la page pour réessayer.";
+        status.hidden = false;
     });
 
 });

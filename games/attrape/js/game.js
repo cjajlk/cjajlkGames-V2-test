@@ -8,6 +8,7 @@ let lastVersion = null;
 document.addEventListener("DOMContentLoaded", () => {
     const profile = loadPlayerProfile(); // Charge les données du profil sauvegardé
     checkGameVersion(profile);
+    checkTitlesUnlock(false);
     updateHUD();         // Mets à jour l'affichage de l'interface utilisateur (ex : Coins, XP)
     startMascotteLoop();
      const dialogMascotteImg = document.getElementById("dialogMascotteImg");
@@ -88,6 +89,7 @@ let lastFrameTime = 0;
    ========================================================= */
 
 function savePlayerProfile() {
+    if (!ATLSave.canWrite()) return false;
     let profile = {
         playerName: playerName,
         coins: coins,
@@ -179,10 +181,9 @@ function savePlayerProfile() {
 
 // Charger le profil du joueur au démarrage
 function loadPlayerProfile() {
-    const savedProfile = localStorage.getItem("nocturnePlayerProfileV3");
+    const profile = ATLSave.profile();
 
-    if (savedProfile) {
-        const profile = JSON.parse(savedProfile);
+    if (profile) {
         playerName = profile.playerName || "Invité";
         coins = profile.coins || 0;
         gems = profile.gems || 0;
@@ -228,12 +229,16 @@ function loadPlayerProfile() {
    ========================================================= */
 
 function createDefaultProfile() {
-    playerName        = "Invité";
-    coins             = 0;
-    gems              = 0;
-    highScore         = 0;
-    playerTotalPoints = 0;
-    totalPlayTime     = 0;
+    const oldNumber = key => {
+        const value = Number(localStorage.getItem(key));
+        return Number.isFinite(value) && value >= 0 ? value : 0;
+    };
+    playerName        = localStorage.getItem("playerName") || "Invité";
+    coins             = oldNumber("coins");
+    gems              = oldNumber("gems");
+    highScore         = oldNumber("highScore");
+    playerTotalPoints = oldNumber("playerTotalPoints");
+    totalPlayTime     = oldNumber("totalPlayTime");
     unlockedTitles    = [];
     equippedTitle     = null;
     playerLevel       = 1;
@@ -316,6 +321,7 @@ window.setCurrentLanguage = function (lang) {
 };
 
 window.resetPlayerProfile = function () {
+    if (!ATLSave.canWrite()) return false;
     localStorage.removeItem("nocturnePlayerProfileV3");
     localStorage.removeItem("campaignProgress");
 
@@ -422,7 +428,8 @@ function spawnOrb() {
 
     if (!GameData.orbeSkins || GameData.orbeSkins.length === 0) return;
 
-    const availableOrbs = GameData.orbeSkins.filter(o => !o.disabled);
+    const availableOrbs = GameData.orbeSkins.filter(o => !o.disabled ||
+        (o.id === equippedOrb && ownedOrbs.includes(o.id)));
 if (availableOrbs.length === 0) return;
 
 
@@ -461,7 +468,7 @@ if (availableOrbs.length === 0) return;
 
     // Créer l'orbe avec la couleur définie
     const orb = {
-  orbid: randomOrb.id,
+  orbId: randomOrb.id,
   x,
   y,
   size: orbSize,
@@ -471,11 +478,11 @@ if (availableOrbs.length === 0) return;
   color
 };
 
-orb.isEquipped = (orb.orbid === equippedOrb);
+orb.isEquipped = (orb.orbId === equippedOrb);
 
 
 
-    console.log("ORB", orb.id, "équipée ?", orb.isEquipped, "equipedOrb =", equippedOrb);
+    console.log("ORB", orb.orbId, "équipée ?", orb.isEquipped, "equipedOrb =", equippedOrb);
 
 
     // Ajout de l'orbe dans le tableau des cibles
@@ -507,7 +514,7 @@ function drawOrb(orb) {
     if (!ctx) return;
 
     // ✨ AURA IMAGE — uniquement si équipée
-    if (orb.isEquipped && orb.auraImg) {
+    if (orb.isEquipped && orb.auraImg?.complete && orb.auraImg.naturalWidth) {
 
         const baseScale = 1.55;
 
@@ -533,8 +540,20 @@ const pulse = Math.sin(auraTime * 1.8) * 0.07;
     }
 
     // 🔵 ORBE
-    if (orb.img) {
+    if (orb.img?.complete && orb.img.naturalWidth) {
         ctx.drawImage(orb.img, orb.x, orb.y, orb.size, orb.size);
+    } else {
+        const radius = orb.size * 0.39;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(orb.x + orb.size / 2, orb.y + orb.size / 2, radius, 0, Math.PI * 2);
+        ctx.fillStyle = (ORB_COLORS[orb.orbId] || ORB_DEFAULT_COLOR).base;
+        ctx.globalAlpha = 0.7;
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
     }
 }
 
@@ -582,54 +601,7 @@ let musicInitialized = false;
 const sfx_pop = new Audio("assets/audio/pop.mp3");
 sfx_pop.volume = 0.35;
 
-const sfx_fail = new Audio("assets/audio/fail.mp3");
-sfx_fail.volume = 0.45;
-
-
-
-
-/* =========================================================
-   📦 SYSTEME D’ASSETS
-   ========================================================= */
-
-const GameAssets = window.GameAssets = {
-    images: {
-        menuMascotte: null,
-        menuOrbe: null,
-    },
-    load(list) {
-        return new Promise(resolve => {
-            let toLoad = list.length;
-            if (toLoad === 0) resolve();
-
-            list.forEach(asset => {
-                const img = new Image();
-                img.src = asset.src;
-
-                img.onload = () => {
-                    GameAssets.images[asset.id] = img;
-                    if (--toLoad === 0) resolve();
-                };
-
-                img.onerror = () => {
-                    console.error("❌ Impossible de charger :", asset.src);
-                    if (--toLoad === 0) resolve();
-                };
-            });
-        });
-    }
-};
-
-const MenuAssetsList = [
-    { id: "menu_mascotte_idle", src: "assets/images/menu/lyra_idle.png" },
-    { id: "menu_mascotte_blink", src: "assets/images/menu/lyra_blink.png" },
-    { id: "menu_mascotte_happy", src: "assets/images/menu/lyra_pulse.png" },
-    { id: "menu_mascotte_sad", src: "assets/images/menu/lyra_breath.png" },
-
-    
-    
-];
-
+const GameAssets = window.GameAssets;
 
 // Index du fond actuel (0 = premier fond du JSON)
 let currentBackgroundIndex = 0;
@@ -637,54 +609,30 @@ let currentBackgroundIndex = 0;
 
 
 
-function buildAssetsMap(GameData) {
-    const mascotte =
-        GameData.mascotteSkins.find(m => m.id === equippedMascotte) ||
-        GameData.mascotteSkins[0];
 
-    const orbe =
-        GameData.orbeSkins.find(o => o.id === equippedOrb) ||
-        GameData.orbeSkins[0];
 
-    const bg =
-        GameData.backgrounds[currentBackgroundIndex] ||
-        GameData.backgrounds[0];
+function getPlayableBackgrounds() {
+    return GameData.backgrounds.filter(bg =>
+        ownedBackgrounds.includes(bg.id) || (!bg.disabled && !bg.shop));
+}
 
-    return [
-        { id: "background", src: bg.img },
-        { id: "orb", src: orbe.img },
-        { id: "mascotte", src: mascotte.img }
-    ];
+function resetBackgroundSelection() {
+    const backgrounds = getPlayableBackgrounds();
+    const saved = backgrounds.findIndex(bg => bg.id === equippedTheme);
+    currentBackgroundIndex = saved < 0 ? 0 : saved;
 }
 
 function applyBackgroundFromIndex() {
-
-    const owned = JSON.parse(localStorage.getItem("ownedBackgrounds") || "[]");
-
-    // 🌿 fonds disponibles = pas disabled
-    const availableBackgrounds = GameData.backgrounds.filter(bg => !bg.disabled);
-
-    if (!availableBackgrounds.length) return;
-
-    if (typeof currentBackgroundIndex !== "number" || isNaN(currentBackgroundIndex)) {
-        currentBackgroundIndex = 0;
-    }
-
-    currentBackgroundIndex =
-        (currentBackgroundIndex + availableBackgrounds.length) %
-        availableBackgrounds.length;
-
-    const bgData = availableBackgrounds[currentBackgroundIndex];
-
+    const backgrounds = getPlayableBackgrounds();
+    if (!backgrounds.length) return;
+    currentBackgroundIndex = ((currentBackgroundIndex || 0) % backgrounds.length + backgrounds.length) % backgrounds.length;
+    const bg = backgrounds[currentBackgroundIndex];
     const img = new Image();
-    img.src = bgData.img;
-
-    img.onload = () => {
-        Game.assets.background = img;
-    };
-
-    Game.currentBackgroundId = bgData.id;
+    img.onload = () => { Game.assets.background = img; Game.currentBackgroundId = bg.id; };
+    img.src = bg.img;
 }
+
+
 
 
 
@@ -833,17 +781,14 @@ async function startGame(GameData) {
         canvasInitialized = true;
     }
 
+    resetBackgroundSelection();
     preloadOrbImages(GameData);
     const assetList = buildAssetsMap(GameData);
     await GameAssets.load(assetList);
 
     Game.assets = {
         background: GameAssets.images.background,
-        orb: GameAssets.images.orb,
-        mascotte: GameAssets.images.mascotte,
-
-        // ✨ AURA ORBE ÉQUIPÉE
-    orbAura: GameAssets.images.orb_aura
+        mascotte: GameAssets.images.mascotte
     };
 
     initRender();
@@ -1169,7 +1114,10 @@ function addXP(value) {
    🎖 TITRES (déblocage points cumulés)
    ========================================================= */
 const PlayerTitles = [
+    { id: "premiere_lueur", name: "Première Lueur", threshold: 50 },
+    { id: "danse_des_orbes", name: "Danse des Orbes", threshold: 250 },
     { id: "novice",    name: "Novice nocturne",      threshold: 1000},
+    { id: "eclat_de_minuit", name: "Éclat de Minuit", threshold: 3500 },
     { id: "chasseur",  name: "Chasseur d’orbes",     threshold: 12000 },
     { id: "veilleur",  name: "Veilleur des ruelles", threshold: 24000 },
     { id: "gardien",   name: "Gardien des lueurs",   threshold: 48000 },
@@ -1178,58 +1126,6 @@ const PlayerTitles = [
 ];
 
 
-function applyLoadedProfile(p = {}) {
-
-    playerName = p.playerName ?? "Invité";
-    coins = p.coins ?? 0;
-    gems = p.gems ?? 0;
-    highScore = p.highScore ?? 0;
-    playerTotalPoints = p.playerTotalPoints ?? 0;
-    totalPlayTime = p.totalPlayTime ?? 0;
-    unlockedTitles = p.unlockedTitles ?? [];
-    equippedTitle = p.equippedTitle ?? "Aucun";
-
-    // XP chargée → OK
-    playerXP = p.playerXP ?? 0;
-    currentLanguage = p.currentLanguage ?? "fr";
-    window.currentLanguage = currentLanguage;
-
-    playerLevel = getLevelFromTotalPoints(playerTotalPoints);
-
-
-    savePlayerProfile();
-    updateProfilePanel();
-
-    console.log("✔ Profil chargé :", p);
-}
-
-// 🎭 Gestion de la mascotte (Menu + Fin de partie)
-function showMascotte(state, imagePath) {
-    const mascotteContainer = document.getElementById("dialogMascotte");
-    const mascotteImg = document.getElementById("dialogMascotteImg");
-
-    if (!mascotteContainer || !mascotteImg) return;
-
-    // Afficher la mascotte
-    mascotteContainer.classList.remove("hidden");
-
-    // Changer l'image de la mascotte selon l'état (fin de partie ou autre)
-    mascotteImg.src = imagePath || "assets/images/mascotte/menu/lyra_idle.png"; // Par défaut, une image d'Idle
-
-    // Appliquer une animation ou changer l'état en fonction de l'action
-    if (state === "endGame") {
-        // Si c'est la fin de partie, on montre l'image de fin
-        mascotteImg.src = "assets/images/mascotte/lyra.png"; // Exemple pour fin de partie
-    }
-
-    // Autres états peuvent être ajoutés ici si nécessaire (idle, blink, etc.)
-}
-
-// Masquer la mascotte de fin de partie
-function hideMascotte() {
-    const mascotteContainer = document.getElementById("dialogMascotte");
-    if (mascotteContainer) mascotteContainer.classList.add("hidden");
-}
 
 
 /* =========================================================
@@ -1413,35 +1309,26 @@ function updateDifficultyFromPoints() {
 // ---------------------------------------------------------
 //  Titres (déjà débloqués) en fonction de playerTotalPoints
 // ---------------------------------------------------------
-function checkTitlesUnlock() {
-    let newlyUnlocked = [];
+function checkTitlesUnlock(announce = true) {
+    if (!ATLSave.canWrite()) return;
+    const newlyUnlocked = PlayerTitles.filter(title =>
+        !unlockedTitles.includes(title.id) && playerTotalPoints >= title.threshold);
+    if (!newlyUnlocked.length) return;
 
-    PlayerTitles.forEach(title => {
-        const already = unlockedTitles.includes(title.id);
-        if (!already && playerTotalPoints >= title.threshold) {
-            unlockedTitles.push(title.id);
-            newlyUnlocked.push(title);
-        }
-    });
-
-    if (newlyUnlocked.length > 0) {
+    if (!announce) {
+        // Backfill title IDs only; opening an old profile must not rewrite its other fields.
+        const profile = ATLSave.profile();
+        if (!profile) return;
+        const ids = [...new Set([...(profile.unlockedTitles || []), ...newlyUnlocked.map(title => title.id)])];
+        localStorage.setItem("nocturnePlayerProfileV3", JSON.stringify({ ...profile, unlockedTitles: ids }));
+        unlockedTitles = ids;
+    } else {
+        unlockedTitles.push(...newlyUnlocked.map(title => title.id));
         savePlayerProfile();
-
-        const last = newlyUnlocked[newlyUnlocked.length - 1];
-        const msg = "Nouveau titre débloqué : " + last.name + " !";
-
-        if (typeof showMascotteDialog === "function") {
-            showMascotteDialog(msg);
-        }
-
-        console.log("🎖 Titres débloqués :", newlyUnlocked.map(t => t.name).join(", "));
-
-        if (typeof updatePlayerBadge === "function") {
-            updatePlayerBadge();
-        }
+        showMascotteDialog("Nouveau titre débloqué : " + newlyUnlocked.at(-1).name + " !");
     }
+    updatePlayerBadge();
 }
-
 
 // ---------------------------------------------------------
 //  Panel Profil (overlay Profil Joueur)
@@ -1458,7 +1345,7 @@ function openTitleSelector() {
         button.className = "profile-edit-btn";
         button.dataset.titleId = title.id;
         button.disabled = !owned;
-        button.textContent = title.name + (owned ? (equippedTitle === title.id ? " — Équipé" : " — Choisir") : " — Verrouillé");
+        button.textContent = title.name + (owned ? (equippedTitle === title.id ? " — Équipé" : " — Choisir") : " — " + title.threshold.toLocaleString("fr-FR") + " pts cumulés");
         button.setAttribute("aria-pressed", String(equippedTitle === title.id));
         button.addEventListener("click", () => {
             if (equipPlayerTitle(title.id)) closeTitleSelector();
@@ -1479,6 +1366,7 @@ function closeTitleSelector() {
 }
 
 function equipPlayerTitle(id) {
+    if (!ATLSave.canWrite()) return false;
     if (!PlayerTitles.some(title => title.id === id) || !Array.isArray(unlockedTitles) || !unlockedTitles.includes(id)) return false;
     try {
         // Equipment only: keep every other saved field and every acquisition intact.
@@ -1487,6 +1375,7 @@ function equipPlayerTitle(id) {
         profile.equippedTitle = id;
         localStorage.setItem("nocturnePlayerProfileV3", JSON.stringify(profile));
         equippedTitle = id;
+        updatePlayerBadge();
         updateProfilePanel();
         return true;
     } catch (error) {
@@ -1956,12 +1845,6 @@ function startNormalMode() {
 
     startGame(GameData);
 
-    const saved = localStorage.getItem("equippedTheme");
-    if (saved) {
-        const bg = GameData.backgrounds.find(b => b.id === saved);
-        if (bg) applyTheme(bg);
-    }
-
     if (typeof window.syncHudVisibility === "function") window.syncHudVisibility();
 }
 
@@ -2288,153 +2171,123 @@ function stopMenuMascotte() {
    ✨ PARTICULES / +1 / SHOCKWAVE
    ========================================================= */
 
-   const ORB_COLORS = {
-    orb_blue:   { base: "#4aa3ff", glow: "#8cc7ff" },
-    orb_green:  { base: "#4aff7a", glow: "#8dffad" },
-    orb_red:    { base: "#ff4a4a", glow: "#ff9a9a" },
-    orb_yellow: { base: "#ffd84a", glow: "#ffef9a" },
-    orb_violet: { base: "#b44aff", glow: "#d7a3ff" },
-    orb_noel:   { base: "#ffcc66", glow: "#fff1c1" }
-};
+const ORB_COLORS = Object.freeze({
+    orb_blue:       { base: "#4aa3ff", glow: "#b1deff" },
+    orb_green:      { base: "#4aff7a", glow: "#b4ffd0" },
+    orb_red:        { base: "#ff616e", glow: "#ffbbbb" },
+    orb_yellow:     { base: "#ffd84a", glow: "#fff2ad" },
+    orb_violet:     { base: "#b46aff", glow: "#ead0ff" },
+    orb_black:      { base: "#9c8ed1", glow: "#e6dcff" },
+    orb_pourpre:    { base: "#ff6fb7", glow: "#ffd2ec" },
+    orb_black_risk: { base: "#a481ea", glow: "#e5d7ff" },
+    orb_noel:       { base: "#ffcb68", glow: "#fff1c1" }
+});
+const ORB_DEFAULT_COLOR = { base: "#89c5ff", glow: "#e4f4ff" };
+const reduceHitMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let comboFlashTimeout = null;
 
-
-
-  function explodeOrb(orb) {
-    const palette = ORB_COLORS[orb.orbId];
-
-    const color = palette ? palette.base : "#ffffff";
-    const glow  = palette ? palette.glow : color;
-
-    spawnParticles(orb.x, orb.y, color, glow);
-    spawnShockwave(orb.x, orb.y, glow);
+function playCaptureSound(equipped, comboStep, comboComplete) {
+    // Réutilise le son du jeu, sans ajouter de téléchargement ni toucher à la musique.
+    sfx_pop.preservesPitch = false;
+    sfx_pop.playbackRate = comboComplete ? 1.24 : Math.min(1.19, 1 + comboStep * 0.018 + (equipped ? 0.05 : 0));
+    sfx_pop.currentTime = 0;
+    sfx_pop.play().catch(() => {});
 }
 
+function addCaptureEffect(orb, comboComplete) {
+    const x = orb.x + orb.size / 2;
+    const y = orb.y + orb.size / 2;
+    const special = orb.orbId === equippedOrb || comboComplete;
+    const palette = ORB_COLORS[orb.orbId] || ORB_DEFAULT_COLOR;
+    const reduced = reduceHitMotion.matches;
+    const compact = Game.canvas.width < 820;
+    const radius = orb.size * (special ? 0.72 : 0.57);
+    shockwaves.push({ x, y, radius, start: orb.size * (reduced ? 0.48 : 0.26),
+        life: 0, duration: reduced ? 130 : special ? 320 : 215,
+        color: palette.base, glow: palette.glow, double: special && !reduced, reduced });
+    if (shockwaves.length > 10) shockwaves.shift();
+    if (reduced) return;
+    const count = special ? (compact ? 8 : 11) : (compact ? 4 : 6);
+    for (let i = 0; i < count; i++) {
+        const angle = i * Math.PI * 2 / count + (x % 6) * 0.15;
+        particles.push({x, y, angle, reach: radius * (i % 2 ? 0.85 : 1.1),
+            size: special ? 2.3 : 1.65, life: 0, duration: special ? 285 : 190, color: i % 2 ? palette.base : palette.glow});
+    }
+    if (particles.length > 64) particles.splice(0, particles.length - 64);
+}
 
-
-
-
-function updateParticles(ctx) {
+function updateParticles(ctx, ms) {
+    ctx.save();
     for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-
-        p.x += Math.cos(p.angle) * p.speed;
-        p.y += Math.sin(p.angle) * p.speed;
-        p.life--;
-
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
+        p.life += ms;
+        const t = p.life / p.duration;
+        if (t >= 1) { particles.splice(i, 1); continue; }
+        const travel = p.reach * (1 - (1 - t) ** 2);
+        const x = p.x + Math.cos(p.angle) * travel;
+        const y = p.y + Math.sin(p.angle) * travel;
+        ctx.globalAlpha = (1 - t) * 0.88;
         ctx.fillStyle = p.color;
-        ctx.shadowBlur = 14;
-        ctx.shadowColor = p.glow || p.color;
-
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.arc(x, y, p.size * (1 - t * 0.55), 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.restore();
-
-        if (p.life <= 0) particles.splice(i, 1);
     }
+    ctx.restore();
 }
 
-
-
-
-function spawnParticles(x, y, color, glow) {
-    for (let i = 0; i < 12; i++) {
-        particles.push({
-            x,
-            y,
-            size: 4 + Math.random() * 4,
-            angle: Math.random() * Math.PI * 2,
-            speed: 2 + Math.random() * 3,
-            life: 30,
-            color,
-            glow
-        });
-    }
+function spawnFloatText(x, y, value = 1) {
+    const reduced = reduceHitMotion.matches;
+    floatTexts.push({x,y,text:typeof value === "number" ? "+" + value : value,
+        life:0,duration:reduced ? 260 : 460,big:typeof value === "number" && value > 1,reduced});
+    if (floatTexts.length > 10) floatTexts.shift();
 }
 
-
-
-function spawnFloatText(x, y, gain = 1) {
-    floatTexts.push({
-        x,
-        y,
-        text: "+" + gain,
-        life: 40,
-        big: gain > 1
-
-    });
-}
-
-
-
-
-
-function updateFloatTexts(ctx) {
+function updateFloatTexts(ctx, ms) {
+    ctx.save();
+    ctx.textAlign = "center";
     for (let i = floatTexts.length - 1; i >= 0; i--) {
         const f = floatTexts[i];
-        f.y -= 1;
-        f.life--;
-
-        ctx.font = f.big ? "bold 32px Poppins" : "28px Poppins";
-        ctx.fillStyle = `rgba(255,255,255,${f.life / 40})`;
-        ctx.fillText(f.text, f.x, f.y);
-
-        if (f.life <= 0) floatTexts.splice(i, 1);
-    }
-}
-
-function spawnShockwave(x, y, color) {
-    shockwaves.push({
-        x,
-        y,
-        radius: 10,
-        life: 22,
-        color: color || "#ffffff" // ✅ sécurité
-    });
-}
-
-function updateShockwaves(ctx) {
-    for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const s = shockwaves[i];
-        s.radius += 3;
-        s.life--;
-
-        const safeColor = s.color || "#ffffff"; // ✅ sécurité
-        const { r, g, b } = hexToRgb(safeColor);
-
-        ctx.strokeStyle = `rgba(${r},${g},${b},${s.life / 22})`;
+        f.life += ms;
+        const t = f.life / f.duration;
+        if (t >= 1) { floatTexts.splice(i, 1); continue; }
+        const y = f.y - 14 - (f.reduced ? 0 : t * 19);
+        ctx.globalAlpha = Math.min(1, (1 - t) * 1.55);
+        ctx.font = f.big ? "bold 28px system-ui" : "bold 22px system-ui";
+        ctx.strokeStyle = "#121125";
         ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        ctx.stroke();
-
-        if (s.life <= 0) shockwaves.splice(i, 1);
+        ctx.strokeText(f.text, f.x, y);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(f.text, f.x, y);
     }
+    ctx.restore();
 }
 
-function hexToRgb(hex) {
-    if (!hex) return "255,255,255"; // sécurité
-
-    hex = hex.replace("#", "");
-    const bigint = parseInt(hex, 16);
-
-    const r = (bigint >> 16) & 255;
-    const g = (bigint >> 8) & 255;
-    const b = bigint & 255;
-
-    return `${r},${g},${b}`;
+function updateShockwaves(ctx, ms) {
+    ctx.save();
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const ring = shockwaves[i];
+        ring.life += ms;
+        const t = ring.life / ring.duration;
+        if (t >= 1) { shockwaves.splice(i, 1); continue; }
+        const radius = ring.reduced ? ring.start : ring.start + (ring.radius - ring.start) * (1 - (1 - t) ** 2);
+        ctx.strokeStyle = ring.color;
+        ctx.globalAlpha = (1 - t) * 0.84;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        if (ring.double) {
+            ctx.strokeStyle = ring.glow;
+            ctx.globalAlpha = (1 - t) * 0.57;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.arc(ring.x, ring.y, radius * 0.82, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
 }
 
-
-
-
-
-// ---------------------------------------------------------
-// 🔵 Efface toutes les orbes de la partie
-// ---------------------------------------------------------
 function clearOrbs() {
 
     // 1. Vider le tableau interne
@@ -2620,8 +2473,9 @@ function onGameClick(e) {
         if (mx >= t.x && mx <= t.x + t.size &&
             my >= t.y && my <= t.y + t.size) {
 
-            sfx_pop.currentTime = 0;
-            sfx_pop.play().catch(() => {});
+            const comboStep = timerRunning ? comboCount + 1 : 0;
+            const comboComplete = timerRunning && comboStep >= comboTarget;
+            playCaptureSound(t.orbId === equippedOrb, comboStep, comboComplete);
 
             let gain = 1;
             if (t.orbId === equippedOrb) {
@@ -2678,7 +2532,7 @@ function onGameClick(e) {
             awardModeGems(gain);
 
             if (timerRunning) {
-                onHitSuccess(t.x + t.size / 2, t.y + t.size / 2, gain);
+                onHitSuccess();
             }
 
             if (!timerRunning) {
@@ -2691,9 +2545,8 @@ function onGameClick(e) {
 
             const cx = t.x + t.size / 2;
             const cy = t.y + t.size / 2;
-            spawnParticles(cx, cy);
+            addCaptureEffect(t, comboComplete);
             spawnFloatText(cx, cy, gain);
-            spawnShockwave(cx, cy);
 
             targets.splice(i, 1);
             touched = true;
@@ -2741,7 +2594,7 @@ function spawnObjectiveText(text) {
 /* =========================================================
    🎯 COMBO SYSTEM
    ========================================================= */
-function onHitSuccess(cx, cy, gain) {
+function onHitSuccess() {
     comboCount++;
 
     if (comboCount >= comboTarget) {
@@ -2770,8 +2623,6 @@ function onHitSuccess(cx, cy, gain) {
 
         timerValue = Math.min(100, timerValue + 20);
         addXP(1);
-        spawnFloatText(cx, cy, "COMBO !", "gold");
-        spawnShockwave(cx, cy);
         showComboEffect(totalComboSuccess);
     }
 }
@@ -2785,14 +2636,8 @@ function showComboEffect(mult) {
     void el.offsetWidth;
     el.classList.add("combo-flash");
 
-    document.body.classList.remove("screen-shake");
-    void document.body.offsetWidth;
-    document.body.classList.add("screen-shake");
-
-    setTimeout(() => {
-        el.classList.remove("combo-flash");
-        document.body.classList.remove("screen-shake");
-    }, 300);
+    clearTimeout(comboFlashTimeout);
+    comboFlashTimeout = setTimeout(() => el.classList.remove("combo-flash"), 300);
 }
 
 /* =========================================================
@@ -2836,7 +2681,7 @@ function render() {
         if (currentMode === "timer" && timerBackgroundElapsed >= TIMER_BG_INTERVAL) {
             timerBackgroundElapsed = 0;
             if (GameData.backgrounds && GameData.backgrounds.length > 0) {
-                currentBackgroundIndex = (currentBackgroundIndex + 1) % GameData.backgrounds.length;
+                currentBackgroundIndex = (currentBackgroundIndex + 1) % Math.max(1, getPlayableBackgrounds().length);
                 transitionBackgroundCinematic(() => applyBackgroundFromIndex());
                 if (typeof crossfadeToNextTrack === "function") crossfadeToNextTrack();
             }
@@ -2866,6 +2711,10 @@ function render() {
             spawnOrb();
         }
     }
+
+    const fxMs = Math.max(0, Math.min(40, deltaMs));
+    updateShockwaves(ctx, fxMs);
+    updateParticles(ctx, fxMs);
 
     for (let i = targets.length - 1; i >= 0; i--) {
         const t = targets[i];
@@ -2901,9 +2750,7 @@ function render() {
         }
     }
 
-    updateParticles(ctx);
-    updateShockwaves(ctx);
-    updateFloatTexts(ctx);
+    updateFloatTexts(ctx, fxMs);
     drawMascotte(ctx);
 
     if (Game.running) {
@@ -2943,7 +2790,7 @@ function checkProgressAfterHit() {
         }, 100);
 
         if (GameData.backgrounds && GameData.backgrounds.length > 0) {
-            currentBackgroundIndex = (currentBackgroundIndex + 1) % GameData.backgrounds.length;
+            currentBackgroundIndex = (currentBackgroundIndex + 1) % Math.max(1, getPlayableBackgrounds().length);
             transitionBackgroundCinematic(() => applyBackgroundFromIndex());
             if (typeof crossfadeToNextTrack === "function") crossfadeToNextTrack();
         }

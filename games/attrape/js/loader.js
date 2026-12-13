@@ -22,11 +22,16 @@ window.GameData = {
 
 async function loadAllGameData() {
 
-    const masc = await loadJSON("data/mascotte_skins.json");
-    const orbs = await loadJSON("data/orb_skins.json");
-    const bgs = await loadJSON("data/backgrounds.json");
-    const pks = await loadJSON("data/packs.json");
-    const menuChar = await loadJSON("data/menu_characters.json"); // ✅ AJOUT
+    const [masc, orbs, bgs, pks, menuChar] = await Promise.all([
+        loadJSON("data/mascotte_skins.json"),
+        loadJSON("data/orb_skins.json"),
+        loadJSON("data/backgrounds.json?v=atl-p1"),
+        loadJSON("data/packs.json?v=atl-p1"),
+        loadJSON("data/menu_characters.json")
+    ]);
+    if (![masc?.skins, orbs?.orbeSkins, bgs?.backgrounds].every(list => Array.isArray(list) && list.length)) {
+        throw new Error("Illustrations du jeu indisponibles");
+    }
 
     GameData.mascotteSkins = masc?.skins || [];
     GameData.orbeSkins = orbs?.orbeSkins || [];

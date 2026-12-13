@@ -13,10 +13,10 @@ const needsOrbMigration = !storedEquippedOrb && !!oldEquippedOrbe;
 
 
 // Possessions
-let ownedMascotte    = JSON.parse(localStorage.getItem("ownedMascotte"))    || ["girl1"];
-let ownedOrbs        = JSON.parse(localStorage.getItem("ownedOrbs"))        || ["orb_blue"];
-let ownedBackgrounds = JSON.parse(localStorage.getItem("ownedBackgrounds")) || ["normal1"];
-let ownedPacks       = JSON.parse(localStorage.getItem("ownedPacks"))       || [];
+let ownedMascotte = ATLSave.list("ownedMascotte", ["girl1"]);
+let ownedOrbs = ATLSave.list("ownedOrbs", ["orb_blue"]);
+let ownedBackgrounds = ATLSave.list("ownedBackgrounds", ["normal1"]);
+let ownedPacks = ATLSave.list("ownedPacks", []);
 
 // Équipés
 let equippedMascotte   = localStorage.getItem("equippedMascotte")   || "girl1";
@@ -98,7 +98,12 @@ updateCurrenciesHUD();
 }
 
 function initShop() {
-    console.log("🟣 initShop() lancé");
+    for (const pack of GameData.packs) {
+        if (ownedPacks.includes(pack.id)) unlockPackItems(pack);
+    }
+    const normalized = key => key.endsWith(".png") && GameData.backgrounds.some(bg => bg.id === key.slice(0, -4))
+        ? key.slice(0, -4) : key;
+    ownedBackgrounds = [...new Set([...ownedBackgrounds, ...ownedBackgrounds.map(normalized)])];
 
     // Bouton fermer
     const closeBtn = document.getElementById("closeShop");
@@ -119,6 +124,17 @@ function initShop() {
 
     updateCurrenciesHUD();
     updateShop();
+    let calendarDay = new Date().toDateString();
+    function refreshCalendar() {
+        const currentDay = new Date().toDateString();
+        if (calendarDay === currentDay) return;
+        calendarDay = currentDay;
+        if (!document.getElementById("mainMenu")?.classList.contains("hidden")) showEventBanner();
+        if (selectedTab === "packs" && !document.getElementById("shopOverlay")?.classList.contains("hidden")) updateShop();
+    }
+    window.addEventListener("focus", refreshCalendar);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCalendar(); });
+    setInterval(refreshCalendar, 30000);
 }
 window.initShop = initShop;
 
@@ -279,6 +295,7 @@ function createSkinCard(item, type) {
     btn.textContent = getButtonLabel(item, type);
 
     btn.addEventListener("click", () => {
+        if (!ATLSave.canWrite()) return;
         const label = getButtonLabel(item, type);
 
         // ----- ÉQUIPEMENT DIRECT -----
@@ -327,10 +344,10 @@ function renderMascotteShop(root) {
     skins.forEach(skin => {
 
           // 🎄 Mascotte désactivée (événement terminé)
-  if (skin.disabled) return;
+  if (skin.disabled && !ownedMascotte.includes(skin.id)) return;
 
        // 🔒 Mascotte réservée à un pack non possédé
-if (skin.packOnly && !ownedPacks.includes(skin.packOnly)) {
+if (skin.packOnly && !ownedPacks.includes(skin.packOnly) && !ownedMascotte.includes(skin.id)) {
     return;
 }
 
@@ -364,7 +381,7 @@ function renderOrbeShop(root) {
 
 
          // 🎄 Orbe désactivée (événement terminé)
-  if (orb.disabled) return;
+  if (orb.disabled && !ownedOrbs.includes(orb.id)) return;
 
         const card = createSkinCard(orb, "orbe");
         if (orb.bonus && orb.bonus !== "Aucun") {
@@ -397,14 +414,10 @@ function renderPackShop(root) {
     packs.forEach(pack => {
         const alreadyOwned = ownedPacks.includes(pack.id);
         const isEventPack = !!pack.eventId;
-        const isEventActive = isEventPack && window.EventManager
-            ? EventManager.isEventActive(pack.eventId)
-            : true;
-
-        // Packs non-evenement desactives restent caches si non possedes
-        if (!isEventPack && pack.disabled && !alreadyOwned) {
-            return;
-        }
+        const isOfferActive = () => !pack.disabled &&
+            (!isEventPack || window.EventManager?.isEventActive(pack.eventId) === true);
+        const isEventActive = isOfferActive();
+        if (pack.disabled && !alreadyOwned) return;
 
         const card = document.createElement("div");
         card.className = "shop-pack";
@@ -501,8 +514,8 @@ function renderPackShop(root) {
         }
 
         btn.addEventListener("click", () => {
-            if (alreadyOwned) return;
-            if (isEventPack && !isEventActive) return;
+            if (ownedPacks.includes(pack.id) || !ATLSave.canWrite()) return;
+            if (!isOfferActive()) { updateShop(); return; }
 
             const needCoins = cCoins;
             const needGems  = cGems;
@@ -540,114 +553,48 @@ if (coins < needCoins || gems < needGems) {
 ========================================= */
 
 function renderBackgroundShop(root) {
-
-  
-
-
-    // 🌿 1. Données des fonds
-    const backgrounds =  [];
-
-
-
-    // 🌿 2. Structure HTML principale
-    root.innerHTML = `
-        <div class="shop-section">
-            <h2>🎨 Fonds disponibles</h2>
-            <div class="shop-grid"></div>
-         <p class="shop-soon">En cours de préparation… ✨</p>
-
-
-
-        </div>
-    `;
-
+    const backgrounds = GameData.backgrounds.filter(bg => bg.shop || ownedBackgrounds.includes(bg.id) || bg.id === equippedTheme);
+    root.innerHTML = '<div class="shop-section"><h2>🎨 Fonds disponibles</h2><p>Le fond équipé s’affiche au début de la partie.</p><div class="shop-grid"></div></div>';
     const grid = root.querySelector(".shop-grid");
-
-
-    // 🌿 3. Création des cartes
-    backgrounds.forEach(bg => {
-
+    for (const bg of backgrounds) {
         const card = document.createElement("div");
-        card.className = "shop-card";
-
-       const isEquipped = localStorage.getItem("equippedTheme") === bg.id;
-
-
-
-     let priceText = "";
-
-if (bg.costCoins > 0)
-    priceText += bg.costCoins + " 💰 ";
-
-if (bg.costGems > 0)
-    priceText += bg.costGems + " 💎 ";
-
-
-
-
-card.innerHTML = `
-    <img src="${bg.img}" class="shop-card-img">
-    <h3>${bg.name}</h3>
-
-    ${!isEquipped ? `<div class="shop-price">${priceText}</div>` : ""}
-
-    <button class="shop-btn ${isEquipped ? 'equipped' : ''}">
-        ${isEquipped ? "Équipé ✓" : "Équiper"}
-    </button>
-`;
-
-
-
-        // 🔥 IMPORTANT : récupérer le bouton APRÈS innerHTML
-        const btn = card.querySelector(".shop-btn");
-
-     btn.onclick = () => {
-
-    const owned = ownedBackgrounds.includes(bg.id);
-
-    // ========================
-    // PAS ACHETÉ → PAYER
-    // ========================
-    if (!owned) {
-
-        if (coins < bg.costCoins) {
-    showGemNotEnoughPopup("points");
-    return;
-}
-
-if (gems < bg.costGems) {
-    showGemNotEnoughPopup("gemmes");
-    return;
-}
-
-
-        coins -= bg.costCoins;
-        gems  -= bg.costGems;
-
-        ownedBackgrounds.push(bg.id);
+        card.className = "shop-card atl-background-card";
+        card.dataset.background = bg.id;
+        const img = document.createElement("img");
+        img.src = bg.img;
+        img.loading = "lazy";
+        img.alt = "";
+        img.className = "shop-card-img";
+        const title = document.createElement("h3");
+        title.textContent = bg.name;
+        const price = document.createElement("div");
+        price.className = "shop-price";
+        const cost = Number(bg.costCoins) || 0;
+        const owned = ownedBackgrounds.includes(bg.id) || bg.id === equippedTheme;
+        const equipped = equippedTheme === bg.id;
+        price.textContent = owned ? "Possédé" : cost + " pièces";
+        const button = document.createElement("button");
+        button.className = "shop-btn";
+        button.textContent = equipped ? "Équipé ✓" : owned ? "Équiper" : "Acheter et équiper";
+        button.disabled = equipped;
+        button.onclick = () => {
+            if (!ATLSave.canWrite()) return;
+            if (!ownedBackgrounds.includes(bg.id)) {
+                if (!bg.shop || bg.disabled) return;
+                if (coins < cost) { showGemNotEnoughPopup("points"); return; }
+                coins -= cost;
+                ownedBackgrounds.push(bg.id);
+            }
+            equippedBackground = bg.id;
+            applyTheme(bg);
+            updateCurrenciesHUD();
+            updateShop();
+        };
+        card.append(img, title, price, button);
+        grid.append(card);
     }
-
-    // ========================
-    // ÉQUIPER (seulement si possédé)
-    // ========================
-    equippedBackground = bg.id;
-    window.equippedBackground = equippedBackground;
-    savePlayerProfile();
-
-    applyTheme(bg);
-    updateShop();
-};
-
-
-
- 
-
-
-
-        grid.appendChild(card);
-    });
 }
- 
+
 function applyTheme(bg) {
    
      Game.currentBackgroundId = bg.id;
@@ -716,6 +663,7 @@ function unlockPackItems(pack) {
 
 // Fonction gérant les achats et l'équipement
 function handlePurchase(item, type) {
+    if (!ATLSave.canWrite()) return;
 
     // Déjà possédé → ne pas acheter, juste équiper
     if (type === "mascotte" && ownedMascotte.includes(item.id)) {

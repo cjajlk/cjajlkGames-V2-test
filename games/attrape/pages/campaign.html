@@ -260,6 +260,8 @@
         </div>
     </div>
 
+    <p id="atl-save-warning" class="atl-save-warning" role="status" hidden>Sauvegarde illisible : les données d’origine sont conservées. Tu peux jouer, mais cette session ne sauvegarde pas et la boutique est en lecture seule.</p>
+    <script src="../js/saveSafety.js?v=atl-p1"></script>
     <script>
         // Charger les données de campagne
         const campaignData = null; // chargé via fetch
@@ -276,38 +278,7 @@
         }
 
         function loadProgress() {
-            const saved = localStorage.getItem('campaignProgress');
-            if (saved) {
-                campaignProgress = JSON.parse(saved);
-            } else {
-                // Initialiser la progression
-                campaignProgress = {
-                    'nuit_calme': {
-                        levels: [false, false, false, false, false],
-                        completed: false
-                    },
-                    'foret_nocturne': {
-                        levels: [false, false, false, false, false],
-                        completed: false,
-                        locked: false
-                    },
-                    'cite_astrale': {
-                        levels: [false, false, false, false, false],
-                        completed: false,
-                        locked: true
-                    },
-                    'abysse_nocturne': {
-                        levels: [false, false, false, false, false],
-                        completed: false,
-                        locked: true
-                    }
-                };
-                saveProgress();
-            }
-        }
-
-        function saveProgress() {
-            localStorage.setItem('campaignProgress', JSON.stringify(campaignProgress));
+            campaignProgress = ATLSave.campaign();
         }
 
         function renderWorlds(worlds) {
@@ -325,7 +296,7 @@
                 card.innerHTML = `
                     ${isLocked ? '<div class="lock-icon">🔒</div>' : ''}
                     <div class="world-bg">
-                        ${world.name.substring(0, 1)}
+                        ${Array.from(world.name)[0]}
                     </div>
                     <div class="world-info">
                         <h3 class="world-name">${world.name}</h3>

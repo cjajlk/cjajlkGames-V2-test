@@ -9,15 +9,21 @@
       "costCoins": 0,
       "costGems": 0,
       "limited": true,
-      "disabled": true,
       "items": {
-        "mascotte": ["noel_fille", "noel_garcon"],
-        "orbes": ["orb_noel"],
-        "backgrounds": ["noel1", "noel2"]
+        "mascotte": [
+          "noel_fille",
+          "noel_garcon"
+        ],
+        "orbes": [
+          "orb_noel"
+        ],
+        "backgrounds": [
+          "noel1",
+          "noel2"
+        ]
       }
     },
-
-     {
+    {
       "id": "pack_halloween",
       "name": "Pack Halloween 🎃",
       "eventId": "halloween",
@@ -36,7 +42,6 @@
         ]
       }
     },
-
     {
       "id": "pack_futuriste",
       "name": "Pack Futuriste",
@@ -44,14 +49,20 @@
       "description": "Deux mascottes,  deux fonds spéciaux pour le futur.",
       "costCoins": 0,
       "costGems": 2000,
-      "limited": true,
-     "premium": true,
+      "limited": false,
+      "premium": true,
       "items": {
-        "mascotte": ["Kiara-1futuriste", "Kiara-2futuriste"],
-        "backgrounds": ["fond-futuriste1.png", "fond-futuriste2.png"]
+        "mascotte": [
+          "Kiara-1futuriste",
+          "Kiara-2futuriste"
+        ],
+        "backgrounds": [
+          "fond-futuriste1",
+          "fond-futuriste2"
+        ]
       }
     },
-     {
+    {
       "id": "pack_paques",
       "name": "Pack Pâques 🐰",
       "eventId": "paques",
@@ -60,14 +71,16 @@
       "costCoins": 0,
       "costGems": 2000,
       "limited": true,
-     "premium": true,
-     "disabled": true,
+      "premium": true,
       "items": {
-        "mascotte": ["micho"],
-        "backgrounds": ["fond-paque.png"]
+        "mascotte": [
+          "micho"
+        ],
+        "backgrounds": [
+          "fond-paque"
+        ]
       }
     },
-
     {
       "id": "pack_st_valentin",
       "name": "Pack Saint-Valentin 💖",

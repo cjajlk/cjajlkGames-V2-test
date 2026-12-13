@@ -7,9 +7,6 @@
       "costCoins": 0,
       "costGems": 0
     },
-    
-    
-
     {
       "id": "manga3",
       "name": "Fond Manga 3",
@@ -26,10 +23,11 @@
     },
     {
       "id": "manga5",
-      "name": "Fond Manga 5",
+      "name": "Lac au clair de lune",
       "img": "assets/fonds/fond-manga5.png",
-      "costCoins": 0,
-      "costGems": 0
+      "costCoins": 65,
+      "costGems": 0,
+      "shop": true
     },
     {
       "id": "manga6",
@@ -61,7 +59,7 @@
       "costGems": 0,
       "disabled": true
     },
-     {
+    {
       "id": "fond-paque",
       "name": "Fond paque",
       "img": "assets/evenements/paques/fond-paque.png",
@@ -69,14 +67,15 @@
       "costGems": 0,
       "disabled": true
     },
-     {
+    {
       "id": "manga10",
-      "name": "Fond Manga 10",
+      "name": "Horizon lunaire",
       "img": "assets/fonds/fond-manga10.png",
-      "costCoins": 0,
-      "costGems": 0
+      "costCoins": 35,
+      "costGems": 0,
+      "shop": true
     },
-     {
+    {
       "id": "manga11",
       "name": "Fond Manga 11",
       "img": "assets/fonds/fond-manga11.png",
@@ -90,14 +89,14 @@
       "costCoins": 0,
       "costGems": 0
     },
-     {
+    {
       "id": "manga13",
-      "name": "Fond Manga 13",
+      "name": "Jardins de minuit",
       "img": "assets/fonds/fond-manga13.png",
-      "costCoins": 0,
-      "costGems": 0
+      "costCoins": 95,
+      "costGems": 0,
+      "shop": true
     },
-    
     {
       "id": "noel1",
       "name": "Fond Noël 1",

@@ -38,25 +38,13 @@ async function loadCampaignData() {
 
 // Charger la progression du joueur
 function loadCampaignProgress() {
-    const saved = localStorage.getItem('campaignProgress');
-    if (saved) {
-        campaignMode.campaignProgress = JSON.parse(saved);
-    } else {
-        // Initialiser avec tous les mondes
-        campaignMode.campaignProgress = {
-            'nuit_calme': { levels: [false, false, false, false, false], completed: false, locked: false },
-            'foret_nocturne': { levels: [false, false, false, false, false], completed: false, locked: false },
-            'cite_astrale': { levels: [false, false, false, false, false], completed: false, locked: true },
-            'abysse_nocturne': { levels: [false, false, false, false, false], completed: false, locked: true }
-        };
-        saveCampaignProgress();
-    }
+    campaignMode.campaignProgress = ATLSave.campaign();
 }
 
-// Sauvegarder progression
 function saveCampaignProgress() {
+    if (!ATLSave.canWrite()) return false;
     localStorage.setItem('campaignProgress', JSON.stringify(campaignMode.campaignProgress));
-    console.log('💾 Progression campagne sauvegardée');
+    return true;
 }
 
 // Récupérer monde actuel
@@ -151,7 +139,9 @@ async function startCampaignMode(worldId, requestedLevel = null) {
 
     refreshComboHUDVisibility();
     updateHUD();
+    if (!keepLevel) startSessionTimeTracking();
     await startGame(GameData);
+    if (!campaignMode.active || campaignMode.worldId !== worldId || campaignMode.currentLevel !== nextLevel) return;
     const campaignUrl = new URL(window.location.href);
     campaignUrl.searchParams.set('mode', 'campaign');
     campaignUrl.searchParams.set('world', campaignMode.worldId);
@@ -328,21 +318,6 @@ function quitCampaignMode() {
     window.location.href = 'pages/campaign.html';
 }
 
-// Charger données au démarrage
-document.addEventListener('DOMContentLoaded', () => {
-    loadCampaignData().then(() => {
-        loadCampaignProgress();
-
-        // Vérifier si on lance une campagne
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('mode') === 'campaign') {
-            const worldId = urlParams.get('world');
-            const levelParam = urlParams.get('level');
-            if (worldId) {
-                setTimeout(() => startCampaignMode(worldId, levelParam), 500);
-            }
-        }
-    });
-});
+// Campaign startup is sequenced by the game page after the common assets.
 
 console.log('✅ campaign.js chargé');

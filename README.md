@@ -1,4 +1,4 @@
-# CJajlkGames
+# CJAJLK Games · Hub V2 de test
 
 Hub web de l’écosystème CJajlkGames (jeux, applications et boutique), déployé via GitHub Pages.
 
@@ -13,7 +13,8 @@ Le projet regroupe :
 
 ## Arborescence principale
 
-- `index.html` : page d’entrée du hub.
+- `v2/index.html` : entrée du Hub V2.
+- `index.html` : ancienne entrée, conservée à la racine.
 - `assets/` : styles globaux, scripts et médias communs.
 - `games/attrape/` : jeu Attrape.
 - `games/breaker/` : jeu Breaker.
@@ -28,14 +29,19 @@ Projet statique HTML/CSS/JS : aucun build requis.
 ### Méthode recommandée (VS Code)
 1. Ouvrir le dossier du projet.
 2. Démarrer un serveur local (ex. Live Server).
-3. Ouvrir la racine sur `index.html`.
+3. Ouvrir `/v2/` pour le Hub V2.
 
 ## Déploiement
 
 Le dépôt est prévu pour GitHub Pages.
 
-- Hub : `https://cjajlk.github.io/cjajlkGames/`
+- [Hub V2 de test](https://cjajlk.github.io/cjajlkGames-V2-test/v2/)
+- [Breaker Nocturne](games/breaker/README.md) et d’autres jeux sont accessibles depuis le Hub.
 - Applications liées depuis la section Applications (ex. Focus Chronicles, Relaxation App)
+
+## Profil, CJ et temps de jeu
+
+Les jeux compatibles réutilisent le pseudo commun. Le temps actif par jeu est visible dans **Profil → Mes aventures**. Le moteur commun attribue 1 CJ pour 10 minutes actives ; les CJ se dépensent dans le Hub et restent distincts des monnaies propres aux jeux. Les données actuelles restent dans le stockage local du navigateur.
 
 ## Architecture
 

@@ -1,9 +1,13 @@
-# CJAJLK Games V2 — étape 1
+# CJAJLK Games V2 : notes de l’étape 1
+
+[▶ Ouvrir le Hub V2 de test](https://cjajlk.github.io/cjajlkGames-V2-test/v2/) · [README à jour du dépôt](../README.md)
+
+Les sections ci-dessous décrivent le chantier initial, pas la version actuellement servie. Le Hub V2 est désormais accessible sur GitHub Pages et affiche le temps de jeu actif dans **Profil → Mes aventures**. Les remarques sur la branche de travail et l’absence de déploiement s’appliquent à l’étape 1 seulement.
 
 Entrée : `v2/index.html` (URL `/v2/` avec le serveur habituel du projet).
 L’accueil racine reste celui de la copie d’origine. Pour retrouver un compte existant, servir V2 sur la même origine (protocole, hôte et port) que les jeux. Une autre origine dispose de son propre stockage ; aucune importation automatique n’est effectuée.
 
-## Réalisé
+## Réalisé à l’étape 1
 - Desktop : navigation latérale, bannière, carte joueur, jeux et raccourcis.
 - Mobile ≤760 px : cinq tuiles Profil / Jeux / Boutique / Collections / À propos ; barre basse Accueil / Jeux / Boutique / Profil. Collections et À propos sont accessibles depuis Accueil.
 - Six vues avec liens directs par fragment, historique navigateur, indicateur actif, lien d’évitement et focus au changement de page.

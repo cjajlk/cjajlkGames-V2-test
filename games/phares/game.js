@@ -2,12 +2,18 @@
 (() => {
   'use strict';
   const P=window.PharesPuzzle,$=id=>document.getElementById(id);
+  const counts={easy:6,normal:6,hard:12,expert:6};
+  if(!P||!window.PharesArchipels||Object.entries(counts).some(([m,n])=>!Array.isArray(P.campaigns[m])||P.campaigns[m].length!==n)){
+    $('chapter-title').textContent='Cartes indisponibles';
+    $('status').textContent='Recharge la page pour retrouver les cartes. Tes sauvegardes sont intactes.';
+    document.querySelectorAll('button').forEach(button=>button.disabled=true);return;
+  }
 
-  const LEGACY='phares-oublies.progress.v1', KEY='phares-oublies.progress.v2';
+  const LEGACY='phares-oublies.progress.v1', PREVIOUS='phares-oublies.progress.v2', KEY='phares-oublies.archipels.v1';
   const canonical='https://cjajlk.github.io',hubPath='/cjajlkGames-V2-test';
   const inHub=location.origin===canonical&&new RegExp('^'+hubPath+'/games/phares/(?:index\\.html)?$').test(location.pathname);
   const modes=['easy','normal','hard','expert'], campaign=Object.fromEntries(modes.map(m=>[m,{level:0,best:{},run:null}]));
-  let mode='normal',storageMessage='';
+  let mode='easy',storageMessage='',archives={};
   const validMoves=v=>Number.isSafeInteger(v)&&v>=0&&v<=99999;
   function loadCampaign(data,m){
     if(!data)return;
@@ -21,11 +27,14 @@
       if((l.links||[]).every(([a,b])=>(run.state[a]===l.mirrors[a][2])===(run.state[b]===l.mirrors[b][2]))&&(P.trace(l,run.state).reason!=='won'||dest.best[dest.level]))dest.run={i:run.i,state:run.state.slice(),moves:run.moves};
     }
   }
-  try{
-    const old=JSON.parse(localStorage.getItem(LEGACY)||'null'),data=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(data?.version===2){for(const m of modes) loadCampaign(data.campaigns?.[m],m);if(modes.includes(data.mode))mode=data.mode;}
-    else if(old?.version===1)loadCampaign(old,'normal');
-  }catch{storageMessage=' · Sauvegarde indisponible';}
+  const readSave=key=>{try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}};
+  const prev=readSave(PREVIOUS),legacy=readSave(LEGACY),current=readSave(KEY);
+  if(prev?.version===2&&prev.campaigns)archives=prev.campaigns;
+  else if(legacy?.version===1)archives={normal:legacy};
+  if(current?.version===1){
+    for(const m of modes) loadCampaign(current.campaigns?.[m],m);
+    if(modes.includes(current.mode))mode=current.mode;
+  }
   let progress=campaign[mode],list=P.campaigns[mode],ix=progress.level,l=list[ix],state=progress.run?.state||P.initial(l),moves=progress.run?.moves||0,history=[];
   let won=P.trace(l,state).reason==='won',lastAction=-Infinity,previous=null,paused=false,marked=-1,ready=false,arriving=false,trip=0;
   const board=$('board'),cells=$('cells'),rays=$('rays'),dialog=$('over'),idxTiles=new Map();
@@ -110,7 +119,7 @@
   const art=type=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+colors[type]+'</svg>';
   function save(){
     progress.level=ix;progress.run={i:ix,state:state.slice(),moves};
-    try{localStorage.setItem(KEY,JSON.stringify({version:2,mode,campaigns:campaign}));storageMessage='';}
+    try{localStorage.setItem(KEY,JSON.stringify({version:1,mode,campaigns:campaign}));storageMessage='';}
     catch{storageMessage=' · Sauvegarde indisponible';}
   }
   function suspend(){previous=null;try{window.CJEngine?.suspend?.();}catch{}}
@@ -169,7 +178,7 @@
     clearTwinGuide();cells.replaceChildren();idxTiles.clear();
     const size=l.size||P.SIZE;
     cells.style.setProperty('--size',size);
-    board.setAttribute('aria-label','Plateau de '+size+' cases sur '+size);
+    board.setAttribute('aria-label','Plateau de '+size+' cases sur '+size);board.dataset.campaign=mode;
     modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     board.closest('.game').classList.toggle('is-expert',mode==='expert');
     $('undo').hidden=mode==='expert';$('hint').hidden=mode==='expert';
@@ -287,12 +296,13 @@
   $('hint').addEventListener('click',()=>{
     if(l.budget||won||paused)return;
     action();
-    const fits=P.solutions(l).map(s=>s.map((v,i)=>v===state[i]?null:i).filter(i=>i!==null)).sort((a,b)=>a.length-b.length);
+    const fits=P.solutions(l,state).map(s=>P.groups(l).filter(i=>s[i]!==state[i])).sort((a,b)=>a.length-b.length);
     marked=fits[0]?.[0]??-1;
     render(marked<0?'Aucun indice nécessaire.':P.twin(l,marked)?'Essaie la paire de miroirs marquée en doré.':'Essaie le miroir '+(marked+1)+', marqué en doré.');
   });
   $('restart').addEventListener('click',()=>openLevel(ix,true));
   $('next').addEventListener('click',()=>ix===list.length-1?openSheet('map'):openLevel(ix+1,true));
+  $('old-records').addEventListener('click',()=>openSheet('archive'));
   $('pause').addEventListener('click',()=>openSheet('pause'));$('map').addEventListener('click',()=>openSheet('map'));
   $('close-over').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{paused=false;lastAction=-Infinity;suspend();});
@@ -303,7 +313,23 @@
     if(dialog.open)return;
     paused=true;lastAction=-Infinity;suspend();
     const body=$('sheet'), heading=$('dialog-title');body.replaceChildren();
-    if(panel==='pause'){
+    if(panel==='archive'){
+      heading.textContent='Carnet précédent';
+      const intro=document.createElement('p');intro.className='map-desc';
+      intro.textContent='Les anciens parcours sont conservés à part. Les nouvelles cartes ont leurs propres records.';body.append(intro);
+      let recorded=0;
+      for(const m of modes){
+        const scores=archives[m]?.best||{},list=P.classicCampaigns[m];
+        const values=list.map((stage,i)=>[stage.name,scores[i]]).filter(([,n])=>validMoves(n)&&n>0);
+        if(!values.length)continue;
+        recorded+=values.length;
+        const h=document.createElement('h3');h.className='archive-part-title';h.textContent=P.titles[m];
+        const ul=document.createElement('ul');ul.className='old-summary';
+        for(const [name,n] of values){const row=document.createElement('li');row.textContent=name+' : '+n+' coup'+(n===1?'':'s');ul.append(row);}
+        body.append(h,ul);
+      }
+      if(!recorded){const p=document.createElement('p');p.className='map-desc';p.textContent='Aucun record des anciennes cartes privées dans ce navigateur.';body.append(p);}
+    }else if(panel==='pause'){
       heading.textContent='Pause';const p=document.createElement('p');p.className='map-desc';p.textContent='Prends ton temps. Rien n’est compté pendant la pause.';
       const resume=button('Reprendre','button primary dialog-action');resume.addEventListener('click',()=>dialog.close());body.append(p,resume);
     }else{

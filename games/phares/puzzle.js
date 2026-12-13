@@ -12,7 +12,7 @@
   const SIZE=6, k=(x,y)=>x+','+y;
   const DX=[1,0,-1,0], DY=[0,1,0,-1], REFLECT=[[3,2,1,0],[1,0,3,2]];
   const initial=l=>l.mirrors.map(m=>m[2]);
-  function trace(l, state) {
+  function trace(l, state, choose = null) {
     let [x,y,d]=l.source;
     const size=l.size||SIZE;
     const points=[[x+.5,y+.5]], seen=new Set(), lit=new Set();
@@ -29,7 +29,11 @@
       if(buoys.has(cell))lit.add(cell);
       if(x===l.goal[0]&&y===l.goal[1])return {points,lit,reason:lit.size===buoys.size?'won':'unlit'};
       if(x===l.source[0]&&y===l.source[1])return {points,lit,reason:'loop'};
-      if(mirror.has(cell))d=REFLECT[state[mirror.get(cell)]][d];
+      if(mirror.has(cell)){
+        const index=mirror.get(cell);
+        if(choose?.(index))return {points,lit,reason:'choice',pick:index};
+        d=REFLECT[state[index]][d];
+      }
     }
     return {points,lit,reason:'loop'};
   }
@@ -41,16 +45,19 @@
   function groups(l){
     return l.mirrors.map((_,i)=>i).filter(i=>{const g=twin(l,i);return !g||g[0]===i;});
   }
-  function solutions(l){
-    if(solutionCache.has(l))return solutionCache.get(l);
-    const hits=[], choices=groups(l);
-    for(let b=0;b<2**choices.length;b++){
-      const state=initial(l);
-      choices.forEach((g,i)=>{if((b>>i)&1)turn(l,state,g);});
-      if(trace(l,state).reason==="won")hits.push(state);
+  function solutions(l, starting=null){
+    if(!starting&&solutionCache.has(l))return solutionCache.get(l);
+    const hits=[],placement=(starting||initial(l)).slice(), known=new Set();
+    const leader=l.mirrors.map((_,i)=>twin(l,i)?.[0]??i);
+    function explore(){
+      const result=trace(l,placement,i=>!known.has(leader[i]));
+      if(result.reason==="won"){hits.push(placement.slice());return;}
+      if(result.reason!=="choice")return;
+      const i=leader[result.pick];known.add(i);
+      explore();turn(l,placement,i);explore();turn(l,placement,i);
+      known.delete(i);
     }
-    solutionCache.set(l,hits);
-    return hits;
+    explore();if(!starting)solutionCache.set(l,hits);return hits;
   }
   const dir=(a,b)=>a[0]===b[0]?(b[1]>a[1]?1:3):(b[0]>a[0]?0:2);
   function chart(size,region,name,route,buoys=[],rocks=[],decoys=[]){
@@ -129,7 +136,9 @@
       [[4,3],[2,0],[1,2],[0,5],[2,6],[6,3],[4,2],[5,3],[3,1]],[[0,1],[2,4],[5,0]],[[6,0,1],[2,3,0],[2,5,1]],[2],[[0,6],[1,8],[3,10]],8)
   ];
 
-  const campaigns={easy,normal,hard,expert};
+
+  const classicCampaigns={easy,normal,hard,expert};
+  const campaigns=window.PharesArchipels||classicCampaigns;
   const titles={easy:'Facile',normal:'Normal',hard:'Difficile',expert:'Expert'};
   const solutionCache=new WeakMap();
   function boatRoute(l,state){
@@ -141,5 +150,5 @@
     path[path.length-1]=[last[0]*.69+prev[0]*.31,last[1]*.69+prev[1]*.31];
     return path;
   }
-  window.PharesPuzzle=Object.freeze({levels:normal,campaigns,titles,SIZE,k,initial,trace,solutions,boatRoute,twin,turn,groups});
+  window.PharesPuzzle=Object.freeze({levels:campaigns.normal,campaigns,classicCampaigns,titles,SIZE,k,initial,trace,solutions,boatRoute,twin,turn,groups});
 })();

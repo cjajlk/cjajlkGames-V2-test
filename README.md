@@ -56,3 +56,9 @@ Maintenir une base stable, claire et évolutive pour l’ensemble de l’écosys
 ## Cœur de basalte
 
 [Présentation et guide](games/coeur-de-basalte/README.md) · [Jouer en ligne](https://cjajlk.github.io/cjajlkGames-V2-test/games/coeur-de-basalte/) · deux chapitres de prospection et de réflexion, sur PC, tablette et mobile.
+
+## Mesure d’audience (facultative)
+
+Le réglage **Confidentialité · Mesure d’audience** est en bas du Hub. Aucun envoi sans accord, sans cookie du compteur, et aucun envoi si le navigateur signale Global Privacy Control ou Do Not Track. Cette mesure ne communique pas avec le profil, les sauvegardes ni les CJ.
+
+Un chargement de page accepté produit au plus un événement `visit` par document ; un clic d’ouverture de jeu produit un événement `open` et le code du jeu. Les résultats ne représentent ni des personnes uniques ni des parties terminées. Les seuls totaux journaliers sont accessibles au propriétaire dans Cloudflare D1 (UE), avec purge quotidienne à 90 jours. Aucun calcul rétroactif. Pour stopper la collecte côté serveur, remettre `AUDIENCE_MODE` en mode pilote ; les jeux et le Hub restent utilisables.

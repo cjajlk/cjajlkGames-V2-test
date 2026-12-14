@@ -1,0 +1,11 @@
+.audience-preferences { max-width: 46rem; margin: 0 0 1rem; text-align: left; }
+.audience-preferences summary { cursor: pointer; min-height: 44px; align-content: center; }
+.audience-preferences p { margin: .55rem 0; line-height: 1.5; }
+.audience-options { display: flex; flex-wrap: wrap; gap: .55rem; }
+.audience-options button {
+  min-height: 44px; padding: .5rem .85rem; border-radius: .65rem;
+  font: inherit; color: #e7e7fa; background: #19192b; border: 1px solid #8484a6; cursor: pointer;
+}
+.audience-options button[aria-pressed="true"] { border-color: #b7adff; background: #302956; }
+.audience-options button:disabled { opacity: .7; cursor: default; }
+.audience-preferences :focus-visible { outline: 2px solid #dad5ff; outline-offset: 3px; }

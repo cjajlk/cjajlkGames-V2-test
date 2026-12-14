@@ -28,6 +28,8 @@
   <script src="premium.js?v=basalte1" defer></script>
   <script src="identity-card.js" defer></script>
   <script src="badge-acquisitions.js" defer></script>
+  <link rel="stylesheet" href="audience.css">
+  <script src="audience.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -143,6 +145,13 @@
       </div>
     </section>
     <noscript><p class="panel">Active JavaScript pour naviguer dans la V2 et afficher ton profil. <a href="../index.html">L’accueil classique reste accessible.</a></p></noscript>
+    <details class="audience-preferences" id="audience-preferences" hidden>
+        <summary>Confidentialité · Mesure d’audience (facultative)</summary>
+        <p>Si tu acceptes, le Hub compte la consultation de cette page et les clics sur les cartes de jeux. Ce ne sont ni des joueurs uniques ni des parties jouées. Refuser ne change rien aux jeux, à ton profil ou à tes CJ.</p>
+        <p>Le compteur ne dépose aucun cookie et ne reçoit ni pseudo ni identifiant de joueur. Cloudflare traite la connexion ; la base située dans l’Union européenne ne conserve que des totaux quotidiens privés, pendant 90 jours, sans adresse IP. Le choix reste dans ton navigateur pendant six mois. Tu peux le retirer ici à tout moment ; cela arrête les futurs envois sans modifier les totaux déjà agrégés.</p>
+        <div class="audience-options"><button type="button" data-audience="yes" aria-pressed="false">Autoriser la mesure</button><button type="button" data-audience="no" aria-pressed="false">Ne pas mesurer</button></div>
+        <p role="status">Mesure désactivée.</p>
+    </details>
     <footer>© 2026 CJAJLK <span>Des jeux pour rêver.</span></footer>
   </main>
 </div>
